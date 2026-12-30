@@ -86,3 +86,11 @@ Using the original UUID as Firebase UID and Firestore customer document ID prese
 
 ## Security
 The migration runner must use Application Default Credentials from the owner's authenticated environment. Never use a Firebase service-account private key in frontend code or GitHub. Do not put customer exports in this repository.
+
+## Firebase web app configuration staged
+- Web app registered: `a Financial Banking`.
+- App ID: `1:696244002607:web:ba79d200e36540e6c90bda`.
+- Project ID: `umbra-financial-banking`.
+- Public browser configuration is stored in `firebase-web-config.js` on this migration branch.
+- Analytics is intentionally not initialised; it is not required for authentication or Firestore and is not needed for this migration.
+- The bootstrap is not yet loaded by the live app. Supabase remains the active authentication/data backend until customer import, rules verification, frontend integration tests, and explicit cutover readiness are complete.
