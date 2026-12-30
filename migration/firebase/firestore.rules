@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Customer can read and update only their own profile.
+    match /customers/{customerId} {
+      allow read: if request.auth != null && request.auth.uid == customerId;
+      allow create: if request.auth != null && request.auth.uid == customerId;
+      allow update: if request.auth != null && request.auth.uid == customerId;
+      allow delete: if false;
+
+      // Imported demo account records are read-only from the client.
+      match /accounts/{accountId} {
+        allow read: if request.auth != null && request.auth.uid == customerId;
+        allow write: if false;
+
+        match /transactions/{transactionId} {
+          allow read: if request.auth != null && request.auth.uid == customerId;
+          allow write: if false;
+        }
+      }
+    }
+
+    // Deny all access not explicitly allowed above.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
