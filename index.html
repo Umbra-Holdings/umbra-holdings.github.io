@@ -105,7 +105,25 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  .brand{letter-spacing:.1em;gap:8px}.balance{font-size:clamp(32px,10vw,44px)}
 }
 
-.faq-item{border-bottom:1px solid #29384e;padding:13px 0}.faq-item:last-child{border-bottom:0}.faq-item summary{cursor:pointer;font-weight:700;color:#e8eef7;padding:4px 0;list-style-position:inside}.faq-item p{color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0}.faq-item button{margin:0 0 8px;min-height:40px}.statement-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #263347}.statement-row:last-child{border:0}.statement-row small{display:block;color:var(--muted);font-size:12px}.statement-row b{font-size:13px}.statement-empty{color:var(--muted);padding:18px 0;text-align:center}@media(max-width:520px){#statements .accounts{grid-template-columns:1fr}}\n</style>
+.faq-item{border-bottom:1px solid #29384e;padding:13px 0}.faq-item:last-child{border-bottom:0}.faq-item summary{cursor:pointer;font-weight:700;color:#e8eef7;padding:4px 0;list-style-position:inside}.faq-item p{color:var(--muted);font-size:13px;line-height:1.6;margin:12px 0}.faq-item button{margin:0 0 8px;min-height:40px}.statement-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid #263347}.statement-row:last-child{border:0}.statement-row small{display:block;color:var(--muted);font-size:12px}.statement-row b{font-size:13px}.statement-empty{color:var(--muted);padding:18px 0;text-align:center}@media(max-width:520px){#statements .accounts{grid-template-columns:1fr}}\n
+/* Trust, transparency and customer-feedback areas */
+.trust-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.trust-tile{padding:17px;border:1px solid #2A3A50;border-radius:16px;background:linear-gradient(145deg,#182638,#101722)}
+.trust-tile .trust-icon{font-size:21px;color:#7BCDF0;margin-bottom:9px}
+.trust-tile b{display:block;font-size:14px;margin-bottom:5px}
+.trust-tile p{margin:0;color:var(--muted);font-size:12px;line-height:1.55}
+.review-empty{padding:24px 18px;text-align:center;border:1px dashed #49617E;border-radius:17px;background:linear-gradient(145deg,rgba(33,53,79,.48),rgba(13,19,29,.7))}
+.review-empty .review-mark{font-size:27px;color:#8DB7FF;letter-spacing:.16em;margin-bottom:8px}
+.review-empty h3{font-size:18px;margin:4px 0 8px}
+.review-empty p{font-size:13px;color:var(--muted);max-width:560px;margin:0 auto 12px}
+.review-policy{display:grid;gap:10px;margin-top:14px}
+.review-policy div{display:flex;gap:10px;align-items:flex-start;padding:12px;border-bottom:1px solid #29384e}
+.review-policy span{color:#70CDE8;font-weight:800}
+.trust-status{display:inline-flex;align-items:center;gap:7px;border:1px solid #45617F;background:#142338;border-radius:30px;padding:6px 10px;color:#DCEBFF;font-size:11px;font-weight:700}
+.trust-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#70CDE8}
+@media(max-width:520px){.trust-grid{grid-template-columns:1fr}.trust-tile{padding:15px}}
+
+</style>
 </head>
 <body>
 <section id="authGate" class="auth-gate" aria-label="UMBRA secure access demo">
@@ -180,6 +198,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <button class="menu-item" data-go="statements" type="button"><span>▧</span><b>Statements</b><small>Monthly and annual downloads</small></button>
 <button class="menu-item" data-go="faq" type="button"><span>?</span><b>Help &amp; FAQs</b><small>Answers and feature guidance</small></button>
 <button class="menu-item" data-go="settings" type="button"><span>⚙</span><b>Settings</b><small>Profile, data and preferences</small></button>
+<button class="menu-item" data-go="reviews" type="button"><span>☆</span><b>Customer reviews</b><small>Published feedback and review policy</small></button>
+<button class="menu-item" data-go="trust" type="button"><span>◇</span><b>Trust &amp; transparency</b><small>Data, security and demo status</small></button>
 </div>
 </section>
 <section id="accounts" class="view">
@@ -282,6 +302,50 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <section id="ledger" class="view">
 <div class="section-head"><h2>Ledger journal</h2><span class="pill">Read-only view</span></div><div class="panel"><p class="sub">Each completed demo transfer creates two balanced journal lines with a shared transaction ID.</p><div id="ledgerRows"></div></div>
 </section>
+
+<section id="reviews" class="view">
+ <div class="section-head"><h2>Customer reviews</h2><span class="pill">Verified feedback only</span></div>
+ <div class="panel">
+  <div class="review-empty">
+   <div class="review-mark">☆ ☆ ☆ ☆ ☆</div>
+   <span class="trust-status">Review publishing policy</span>
+   <h3>No verified customer reviews published yet</h3>
+   <p>UMBRA FINANCIAL BANKING is currently a product demonstration. We do not have a verified customer-review record to display, so we will not show invented ratings, names or testimonials.</p>
+  </div>
+  <div class="review-policy">
+   <div><span>01</span><div><b>Real experience</b><div class="sub">A review must come from someone who has genuinely used the relevant service or product.</div></div></div>
+   <div><span>02</span><div><b>Permission to publish</b><div class="sub">Names, images and identifying details will only be displayed with the reviewer's clear permission.</div></div></div>
+   <div><span>03</span><div><b>Context and accuracy</b><div class="sub">Reviews will be dated, presented in context and never edited to change their meaning. Any incentive or material connection will be disclosed.</div></div></div>
+  </div>
+  <div class="tax-note" style="margin-top:14px">This section will be updated when genuine customer feedback is received and approved for publication. No review submission service is connected to this demo.</div>
+ </div>
+</section>
+<section id="trust" class="view">
+ <div class="section-head"><h2>Trust &amp; transparency</h2><span class="pill">Prototype status</span></div>
+ <div class="panel">
+  <span class="trust-status">Public product demonstration</span>
+  <h3 style="margin:13px 0 6px">Clarity about what is — and is not — connected.</h3>
+  <p class="sub">Trust starts with clear information. These statements describe the current UMBRA FINANCIAL BANKING demo, not a production banking service.</p>
+  <div class="trust-grid">
+   <div class="trust-tile"><div class="trust-icon">▤</div><b>Data stays in this browser</b><p>Demo balances, activity and profile metadata are stored locally on this device. There is no production customer database or cloud account sync.</p></div>
+   <div class="trust-tile"><div class="trust-icon">↗</div><b>No live payments</b><p>Transfers, incoming funds, bills and subscriptions are simulations. No bank, card scheme or payment network is connected.</p></div>
+   <div class="trust-tile"><div class="trust-icon">◎</div><b>Identity not verified</b><p>No authorised KYC/KYB provider or reviewer is connected. Profile and document status remains a demonstration only.</p></div>
+   <div class="trust-tile"><div class="trust-icon">▣</div><b>No active bank card</b><p>The displayed card is an illustration. It cannot make purchases, withdraw cash or access funds.</p></div>
+   <div class="trust-tile"><div class="trust-icon">⌕</div><b>Support channel</b><p>Live customer support and case management are not connected to this prototype. Do not send sensitive information through it.</p></div>
+   <div class="trust-tile"><div class="trust-icon">▧</div><b>Demo statements</b><p>PDF statements contain synthetic browser data and are not official bank statements or proof of funds.</p></div>
+  </div>
+ </div>
+ <div class="section-head"><h2>Before using the demo</h2><span class="pill">Important</span></div>
+ <div class="panel">
+  <div class="review-policy">
+   <div><span>01</span><div><b>Use fictional information only</b><div class="sub">Do not enter real names, passwords, bank details, tax identifiers or identity documents.</div></div></div>
+   <div><span>02</span><div><b>Understand local storage</b><div class="sub">Demo data is saved in this browser. Clearing browser data may remove it; it is not a secure account record.</div></div></div>
+   <div><span>03</span><div><b>No financial service is provided</b><div class="sub">UMBRA FINANCIAL BANKING is not represented here as an authorised bank or payment institution. No deposits, e-money or payment services are provided.</div></div></div>
+  </div>
+  <button class="secondary" data-go="faq" type="button" style="width:100%;margin-top:14px">Read Help &amp; FAQs</button>
+ </div>
+</section>
+
 <section id="faq" class="view">
 <div class="section-head"><h2>Help &amp; FAQs</h2><span class="pill">Demo help centre</span></div>
 <div class="panel">
@@ -297,6 +361,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <details class="faq-item"><summary>Where is my demo information stored?</summary><p>Demo balances, transactions and profile metadata are stored in this browser on this device. There is no cloud account sync or production customer database. Avoid entering real personal, banking, tax or identity information.</p><button class="secondary" data-go="settings" type="button">View Settings</button></details>
   <details class="faq-item"><summary>Are cards, direct debits or subscriptions connected?</summary><p>No. Cards are illustrations only. Bills and subscriptions are local trackers that simulate due payments while the demo is open or reopened. No merchant, card scheme or bank is connected.</p><button class="secondary" data-go="cards" type="button">View Cards</button></details>
   <details class="faq-item"><summary>How do I reset the demo?</summary><p>Open Activity and use Reset demo. This clears demo balances and transaction activity stored for this app in this browser. It does not delete profile and document metadata stored separately in the browser.</p><button class="secondary" data-go="activity" type="button">Open Activity</button></details>
+
+  <details class="faq-item"><summary>Where can I read customer reviews?</summary><p>No verified customer reviews have been published yet. UMBRA will only publish genuine feedback with the reviewer's permission. No review submission service is connected.</p><button class="secondary" data-go="reviews" type="button">Open Customer Reviews</button></details>
+  <details class="faq-item"><summary>How does UMBRA handle demo data?</summary><p>Demo balances, transactions and profile metadata are stored locally in this browser. There is no production customer database or cloud sync. Do not enter real personal, banking, tax or identity information.</p><button class="secondary" data-go="trust" type="button">Open Trust &amp; Transparency</button></details>
   <details class="faq-item"><summary>How can I contact UMBRA support?</summary><p>A live customer-support channel is not connected to this prototype. This Help Centre is informational only; do not submit sensitive information or expect a support case to be created.</p></details>
  </div>
  <div class="tax-note" style="margin-top:18px">This Help Centre describes the current demo only. Live banking, secure document handling, real statements and regulated customer support require approved providers, production systems, security controls and regulatory permissions.</div>
