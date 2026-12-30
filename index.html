@@ -726,7 +726,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 });
 document.getElementById("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
- const password=document.getElementById("registerPass").value;if(!profile.name){showAuthMessage("Enter your full name or demo display name.");return}if(!profile.email){showAuthMessage("Enter your email address.");return}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profile.email)){showAuthMessage("Enter a valid email address.");return}if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
+ const password=document.getElementById("registerPass").value;if(!profile.name){showAuthMessage("Enter your full name or demo display name.");return}if(!profile.email){showAuthMessage("Enter your email address.");return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)){showAuthMessage("Enter a valid email address.");return}if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
  if(profile.type==="business"&&!profile.businessName){showAuthMessage("Enter a fictional business display name.");return}
  if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
  const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating your secure demo login…");
