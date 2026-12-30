@@ -135,27 +135,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
    <p id="authIntro">Sign in to enter your UMBRA demo banking workspace.</p>
    <div class="auth-tabs"><button type="button" class="active" id="loginTab">Sign in</button><button type="button" id="registerTab">Create demo profile</button></div>
    <form id="loginForm" class="auth-form">
-    <div><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="off" placeholder="demo@example.com" required></div>
-    <div><label for="loginPass">Demo access passphrase</label><input id="loginPass" type="password" autocomplete="off" placeholder="Enter any demo passphrase" required></div>
-    <button class="primary" type="submit">Sign in to demo →</button>
-    <div class="auth-legal">This is a front-end demonstration. It does not authenticate a real customer. Do not enter a real banking password or reuse a password from another service.</div>
+    <div><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="email" placeholder="demo@example.com" required></div>
+    <div><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Your demo password" required></div>
+    <button class="primary" type="submit">Sign in →</button>
+    <div class="auth-legal">Sign in uses Supabase authentication. This remains a demonstration: no real bank account or financial service is provided.</div>
    </form>
    <form id="registerForm" class="auth-form hidden">
-    <div><label for="customerType">What type of account do you need?</label><select id="customerType"><option value="personal">Personal banking</option><option value="business">Business banking</option></select></div>
-    <div><label for="customerName">Full name of account holder / authorised representative</label><input id="customerName" maxlength="80" placeholder="Use a fictional demo name" required></div>
-    <div><label for="customerEmail">Email address</label><input id="customerEmail" type="email" autocomplete="off" placeholder="demo@example.com" required></div>
-    <div><label for="customerCountry">Country of residence / establishment</label><select id="customerCountry"><option value="GB">United Kingdom</option><option value="other">Other country</option></select></div>
-    <div class="personal-fields"><label for="customerDob">Date of birth (demo field)</label><input id="customerDob" type="date"></div>
-    <div class="personal-fields"><label for="customerAddress">Residential address (demo field)</label><input id="customerAddress" maxlength="160" placeholder="Fictional address only"></div>
-    <div class="personal-fields"><label for="personalTaxId">Tax reference (optional; e.g. NI number where applicable)</label><input id="personalTaxId" maxlength="32" autocomplete="off" placeholder="Do not enter a real number in this demo"></div>
-    <div class="business-fields"><label for="businessName">Registered business / trading name</label><input id="businessName" maxlength="100" placeholder="Fictional business name"></div>
-    <div class="business-fields"><label for="businessNumber">Company / business registration number (where applicable)</label><input id="businessNumber" maxlength="40" autocomplete="off" placeholder="Fictional registration number"></div>
-    <div class="business-fields"><label for="businessAddress">Registered business address</label><input id="businessAddress" maxlength="160" placeholder="Fictional business address"></div>
-    <div class="business-fields"><label for="businessTaxId">Business tax reference (e.g. UTR / VAT number where applicable)</label><input id="businessTaxId" maxlength="40" autocomplete="off" placeholder="Do not enter a real number in this demo"></div>
-    <div class="business-fields"><label for="beneficialOwners">Directors / beneficial owners (names and ownership details)</label><input id="beneficialOwners" maxlength="180" placeholder="Fictional names and ownership details"></div>
-    <div class="business-fields"><label for="businessType">Legal structure</label><select id="businessType"><option value="sole-trader">Sole trader</option><option value="partnership">Partnership</option><option value="limited-company">Limited company</option><option value="other">Other legal entity</option></select></div>
-    <button class="primary" type="submit">Create demo profile →</button>
-    <div class="auth-legal">No ID upload is requested in this prototype. A future regulated onboarding process should use reliable electronic verification where available and request documents only when needed. Tax references help with tax matching/reporting; they do not prove identity. Do not enter real personal, business, tax or identity information here.</div>
+    <div><label for="customerType">Demo workspace type</label><select id="customerType"><option value="personal">Personal demo</option><option value="business">Business demo</option></select></div>
+    <div><label for="customerName">Display name</label><input id="customerName" maxlength="80" autocomplete="name" placeholder="Use a fictional demo name" required></div>
+    <div><label for="customerEmail">Email address</label><input id="customerEmail" type="email" autocomplete="email" placeholder="Use an email address you can confirm" required></div>
+    <div><label for="registerPass">Create password (minimum 8 characters)</label><input id="registerPass" type="password" minlength="8" autocomplete="new-password" required></div>
+    <div class="business-fields"><label for="businessName">Demo business display name</label><input id="businessName" maxlength="100" placeholder="Fictional business name"></div>
+    <button class="primary" type="submit">Create demo login →</button>
+    <div class="auth-legal">Only your display name, email and demo workspace type are used. Do not enter real banking, identity, tax or company-registration information.</div>
    </form>
    <div id="authMessage" class="notice" role="status"></div>
    <div class="auth-warning">DEMO ONLY · No real account is opened. No money can be deposited, received, transferred or withdrawn. No identity checks, tax filings or bank services are performed.</div>
@@ -372,15 +364,35 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </main>
 </div>
 <nav class="bottom" aria-label="Main navigation"><button class="active" data-go="home" aria-current="page"><span>⌂</span>Home</button><button data-go="menu"><span>☰</span>Menu</button></nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://dlzetcuuflxcsccjsgkz.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY="sb_publishable_auENt0nupAv2-n6MnzCooQ_IjjgChF-";
+const supabaseClient=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY):null;
 const initialAccounts=[{id:"current",name:"Current account",number:"•• 4821",balance:2450.75},{id:"savings",name:"Savings pot",number:"•• 1906",balance:5200.00},{id:"spaces",name:"Everyday pot",number:"•• 7732",balance:385.40}];
 const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let state;
-try{state=JSON.parse(localStorage.getItem("umbraMoneyDemoV1"))||null}catch(e){state=null}
-if(!state||!Array.isArray(state.accounts)||state.accounts.length!==3||!state.accounts.every((a,i)=>a&&a.id===initialAccounts[i].id&&typeof a.name==="string"&&Number.isFinite(a.balance)&&a.balance>=0)||!Array.isArray(state.transactions)||!state.transactions.every(t=>t&&typeof t.id==="string"&&Number.isFinite(t.amount)&&t.amount>0&&typeof t.date==="string")||!Array.isArray(state.journal)||!state.journal.every(j=>j&&typeof j.txid==="string"&&Number.isFinite(j.amount)&&j.amount>0&&["DEBIT","CREDIT"].includes(j.side)))state={accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[],paymentRequests:[]};
-if(!Array.isArray(state.paymentRequests))state.paymentRequests=[];if(typeof state.cardFrozen!=="boolean")state.cardFrozen=false;if(!Array.isArray(state.friends))state.friends=[];if(!Array.isArray(state.bills))state.bills=[];if(!Array.isArray(state.subscriptions))state.subscriptions=[];state.bills.forEach(x=>{if(!x.frequency)x.frequency="monthly";if(!x.accountId)x.accountId="current";if(!x.nextPayment)x.nextPayment=nextMonthlyDate(Number(x.day)||1)});state.subscriptions.forEach(x=>{if(!x.frequency)x.frequency="monthly";if(!x.accountId)x.accountId="current";if(!x.nextPayment)x.nextPayment=nextCycleDate(x.frequency,new Date())});
-let storageAvailable=true;function save(){try{localStorage.setItem("umbraMoneyDemoV1",JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
+let activeUserId=null;
+function createDefaultState(){return {accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[],paymentRequests:[]};}
+function prepareState(candidate){
+ let x=candidate;
+ if(!x||!Array.isArray(x.accounts)||x.accounts.length!==3||!x.accounts.every((a,i)=>a&&a.id===initialAccounts[i].id&&typeof a.name==="string"&&Number.isFinite(a.balance)&&a.balance>=0)||!Array.isArray(x.transactions)||!x.transactions.every(t=>t&&typeof t.id==="string"&&Number.isFinite(t.amount)&&t.amount>0&&typeof t.date==="string")||!Array.isArray(x.journal)||!x.journal.every(j=>j&&typeof j.txid==="string"&&Number.isFinite(j.amount)&&j.amount>0&&["DEBIT","CREDIT"].includes(j.side)))x=createDefaultState();
+ if(!Array.isArray(x.paymentRequests))x.paymentRequests=[];if(typeof x.cardFrozen!=="boolean")x.cardFrozen=false;if(!Array.isArray(x.friends))x.friends=[];if(!Array.isArray(x.bills))x.bills=[];if(!Array.isArray(x.subscriptions))x.subscriptions=[];
+ x.bills.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextMonthlyDate(Number(v.day)||1)});
+ x.subscriptions.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextCycleDate(v.frequency,new Date())});
+ return x;
+}
+let state=prepareState(null);
+function userStorageKey(base,userId=activeUserId){return base+":"+(userId||"anonymous");}
+function loadStateForUser(userId,remoteAccounts){
+ activeUserId=userId;let stored=null;try{stored=JSON.parse(localStorage.getItem(userStorageKey("umbraMoneyDemoV1",userId))||"null")}catch(e){}
+ state=prepareState(stored);
+ if(!stored&&Array.isArray(remoteAccounts)&&remoteAccounts.length===3){
+  const labels={"current account":"Current account","savings account":"Savings pot","everyday pot":"Everyday pot"};
+  state.accounts=remoteAccounts.map((a,i)=>({...initialAccounts[i],name:labels[String(a.account_name||"").toLowerCase()]||initialAccounts[i].name,balance:Number(a.simulated_balance)}));
+ }
+}
+let storageAvailable=true;function save(){if(!activeUserId)return;try{localStorage.setItem(userStorageKey("umbraMoneyDemoV1"),JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
 function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
 function renderAccounts(target){document.getElementById(target).innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+a.number+'</span></div><strong>'+money(a.balance)+'</strong><small>'+a.name+'</small></div></div>').join("")}
 function txHtml(t){return '<div class="tx"><div class="tx-icon">'+(t.kind==="transfer"?"↗":"↻")+'</div><div class="tx-main"><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||"Demo transfer")+'</small></div><div class="amount '+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</div></div>'}
@@ -540,9 +552,13 @@ const demoProfileKey="umbraDemoProfileV1";
 const demoDocumentsKey="umbraDemoDocumentsV1";
 let profileDetails={name:"",email:"",type:"personal",country:"United Kingdom",businessName:"",dob:"",address:""};
 let profileDocuments=[];
-try{profileDetails={...profileDetails,...JSON.parse(localStorage.getItem(demoProfileKey)||"{}")};}catch(e){}
-try{profileDocuments=JSON.parse(localStorage.getItem(demoDocumentsKey)||"[]");if(!Array.isArray(profileDocuments))profileDocuments=[];}catch(e){profileDocuments=[];}
-function saveProfileDetails(){try{localStorage.setItem(demoProfileKey,JSON.stringify(profileDetails));return true}catch(e){return false}}
+function loadProfileForUser(user){
+ let saved={};try{saved=JSON.parse(localStorage.getItem(userStorageKey(demoProfileKey,user.id))||"{}")||{}}catch(e){}
+ const meta=user.user_metadata||{};
+ profileDetails={name:saved.name||meta.full_name||"",email:user.email||saved.email||"",type:meta.account_type||saved.type||"personal",country:saved.country||"United Kingdom",businessName:meta.business_name||saved.businessName||"",dob:"",address:""};
+ profileDocuments=[];try{const docs=JSON.parse(localStorage.getItem(userStorageKey(demoDocumentsKey,user.id))||"[]");if(Array.isArray(docs))profileDocuments=docs}catch(e){}
+}
+function saveProfileDetails(){if(!activeUserId)return false;try{localStorage.setItem(userStorageKey(demoProfileKey),JSON.stringify(profileDetails));return true}catch(e){return false}}
 function renderProfile(){
  const fields={profileName:profileDetails.name,profileEmail:profileDetails.email,profileType:profileDetails.type,profileCountry:profileDetails.country,profileBusinessName:profileDetails.businessName,profileDob:profileDetails.dob,profileAddress:profileDetails.address};
  Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=value||""});
@@ -564,53 +580,63 @@ document.getElementById("documentForm").addEventListener("submit",e=>{
  if(!file)return;
  if(file.size>10*1024*1024){document.getElementById("documentMessage").textContent="Choose a file smaller than 10 MB for this demo.";return;}
  profileDocuments.unshift({id:"DOC-"+Date.now(),type:document.getElementById("documentType").value,name:file.name,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),status:"Selected locally · Not submitted",size:file.size});
- try{localStorage.setItem(demoDocumentsKey,JSON.stringify(profileDocuments));document.getElementById("documentMessage").textContent="Document added to this browser's demo list. No file was uploaded to UMBRA or sent for review.";}
+ try{localStorage.setItem(userStorageKey(demoDocumentsKey),JSON.stringify(profileDocuments));document.getElementById("documentMessage").textContent="Document added to this browser's demo list. No file was uploaded to UMBRA or sent for review.";}
  catch(err){profileDocuments.shift();document.getElementById("documentMessage").textContent="Could not save document details in browser storage.";}
  input.value="";renderProfile();
 });
 
 function setAuthMode(mode){
- const gate=document.getElementById("authGate"),login=mode==="login";
- document.getElementById("loginForm").classList.toggle("hidden",!login);
- document.getElementById("registerForm").classList.toggle("hidden",login);
- document.getElementById("loginTab").classList.toggle("active",login);
- document.getElementById("registerTab").classList.toggle("active",!login);
- document.getElementById("authTitle").textContent=login?"Welcome back":"Open your demo workspace";
- document.getElementById("authIntro").textContent=login?"Sign in to enter your UMBRA demo banking workspace.":"Choose personal or business banking to preview the onboarding journey.";
+ const login=mode==="login";
+ document.getElementById("loginForm").classList.toggle("hidden",!login);document.getElementById("registerForm").classList.toggle("hidden",login);
+ document.getElementById("loginTab").classList.toggle("active",login);document.getElementById("registerTab").classList.toggle("active",!login);
+ document.getElementById("authTitle").textContent=login?"Welcome back":"Create your demo workspace";
+ document.getElementById("authIntro").textContent=login?"Sign in to your private UMBRA demo workspace.":"Create a separate login for your demo workspace.";
  document.getElementById("authMessage").textContent="";
 }
-document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("login"));
-document.getElementById("registerTab").addEventListener("click",()=>setAuthMode("register"));
+function showAuthMessage(message){document.getElementById("authMessage").textContent=message;}
+document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("login"));document.getElementById("registerTab").addEventListener("click",()=>setAuthMode("register"));
 document.getElementById("customerType").addEventListener("change",e=>{const business=e.target.value==="business";document.getElementById("authGate").classList.toggle("business-mode",business);document.getElementById("authGate").classList.toggle("personal-mode",!business)});
-function enterDemo(profile){
- profileDetails={...profileDetails,...profile,name:profile.name||profileDetails.name||"Demo customer",type:profile.type||profileDetails.type||"personal",country:profile.country||profileDetails.country||"United Kingdom"};
- saveProfileDetails();
- document.body.classList.add("session-active");
- const name=profile.name||"Demo customer",type=profile.type||"personal";
- document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();
- document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
- const cardName=document.querySelector(".card-foot span");
- if(cardName)cardName.textContent=safe((profile.businessName||name).toUpperCase().slice(0,22));
- renderProfile();
+async function activateSupabaseUser(user){
+ if(activeUserId===user.id&&document.body.classList.contains("session-active"))return;showAuthMessage("Loading your private demo workspace…");
+ const [accountResult,profileResult]=await Promise.all([
+  supabaseClient.from("demo_accounts").select("id,account_name,currency,simulated_balance").eq("user_id",user.id).order("created_at"),
+  supabaseClient.from("profiles").select("id,full_name,email").eq("id",user.id).maybeSingle()
+ ]);
+ if(accountResult.error){showAuthMessage("Signed in, but demo accounts could not be loaded: "+accountResult.error.message);return}
+ loadStateForUser(user.id,accountResult.data||[]);loadProfileForUser(user);
+ if(profileResult.data&&profileResult.data.full_name&&!profileDetails.name)profileDetails.name=profileResult.data.full_name;
+ if(profileResult.data&&profileResult.data.email)profileDetails.email=profileResult.data.email;
+ saveProfileDetails();document.body.classList.add("session-active");
+ const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
+ document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
+ const cardName=document.querySelector(".card-foot span");if(cardName)cardName.textContent=safe((profileDetails.businessName||name).toUpperCase().slice(0,22));
+ renderProfile();render();showAuthMessage("");
 }
-document.getElementById("loginForm").addEventListener("submit",e=>{
- e.preventDefault();
- const email=document.getElementById("loginEmail").value.trim(),pass=document.getElementById("loginPass").value;
- if(!email||!pass)return;
- let profile={name:"Demo customer",type:"personal",country:"GB"};
- try{profile=JSON.parse(localStorage.getItem(demoProfileKey))||profile}catch(err){}
- document.getElementById("loginPass").value="";
- enterDemo(profile);
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPass").value;if(!email||!password)return;
+ if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
+ const button=document.querySelector("#loginForm button[type=submit]");button.disabled=true;showAuthMessage("Signing in…");
+ try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;document.getElementById("loginPass").value="";await activateSupabaseUser(data.user);}
+ catch(error){showAuthMessage(error.message||"Could not sign in. Please try again.");}finally{button.disabled=false;}
 });
-document.getElementById("registerForm").addEventListener("submit",e=>{
- e.preventDefault();
- const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,country:document.getElementById("customerCountry").value,businessName:document.getElementById("businessName").value.trim()};
- if(!profile.name||!document.getElementById("customerEmail").value.trim())return;
- if(profile.type==="business"&&!profile.businessName){document.getElementById("authMessage").textContent="Enter a fictional business name for this demo.";return}
- enterDemo(profile);
+document.getElementById("registerForm").addEventListener("submit",async e=>{
+ e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
+ const password=document.getElementById("registerPass").value;if(!profile.name||!profile.email||password.length<8)return;
+ if(profile.type==="business"&&!profile.businessName){showAuthMessage("Enter a fictional business display name.");return}
+ if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
+ const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating your secure demo login…");
+ try{const {data,error}=await supabaseClient.auth.signUp({email:profile.email,password,options:{data:{full_name:profile.name,account_type:profile.type,business_name:profile.businessName},emailRedirectTo:window.location.origin+"/"}});
+  if(error)throw error;document.getElementById("registerPass").value="";
+  if(data.session&&data.user){await activateSupabaseUser(data.user);showAuthMessage("Your demo login is ready.");}
+  else{setAuthMode("login");document.getElementById("loginEmail").value=profile.email;showAuthMessage("Registration started. Check your email and confirm your address, then return here to sign in.");}
+ }catch(error){showAuthMessage(error.message||"Could not create your demo login. Please try again.");}finally{button.disabled=false;}
 });
-document.getElementById("signOut").addEventListener("click",()=>{document.body.classList.remove("session-active");setAuthMode("login");document.getElementById("loginPass").value="";});
-try{const p=JSON.parse(localStorage.getItem(demoProfileKey));if(p){document.getElementById("loginEmail").value="";}}catch(e){}
+document.getElementById("signOut").addEventListener("click",async()=>{
+ if(!supabaseClient){showAuthMessage("Authentication connection is unavailable.");return}
+ try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;}catch(error){showAuthMessage(error.message||"Could not sign out.");return}
+ activeUserId=null;document.body.classList.remove("session-active");setAuthMode("login");document.getElementById("loginPass").value="";state=prepareState(null);render();
+});
+(async()=>{try{if(!supabaseClient)throw new Error("Supabase library did not load.");const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session&&data.session.user)await activateSupabaseUser(data.session.user);}catch(error){showAuthMessage("Authentication connection unavailable: "+(error.message||"Please refresh and try again."));}})();
 
 render();processRecurringPayments();render();window.addEventListener("focus",()=>{if(processRecurringPayments())render()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&processRecurringPayments())render()});setInterval(()=>{if(processRecurringPayments())render()},60000);
 document.getElementById("billNextDate").value=isoDate(new Date());document.getElementById("purchaseNextDate").value=nextCycleDate("monthly",new Date());document.getElementById("subscriptionNextDate").value=nextCycleDate("monthly",new Date());
