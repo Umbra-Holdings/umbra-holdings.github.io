@@ -176,6 +176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div class="shell" id="appShell">
 <header class="top"><div class="brand"><div class="mark">U</div>UMBRA <span style="color:var(--gold)">FINANCIAL BANKING</span></div><div class="top-actions"><button class="secondary" id="createAnotherAccount" type="button">Create another account</button><button class="profile profile-button" id="signOut" type="button" aria-label="Sign out of demo" title="Sign out">D</button></div></header>
 <div class="demo">⚠ DEMONSTRATION ONLY · TEST MONEY · NO REAL VALUE <span id="customerModeLabel" style="float:right">PERSONAL DEMO</span></div>
+<div id="workspaceStatus" class="notice" role="status" aria-live="polite" style="display:none;padding:10px 12px;border:1px solid #806a3f;border-radius:10px;margin:0 0 14px"></div>
 <main><h1 class="visually-hidden">UMBRA FINANCIAL BANKING demonstration app</h1>
 <section id="home" class="view active">
 <div class="hero">
@@ -613,7 +614,7 @@ function setAuthMode(mode){
  document.getElementById("authIntro").textContent=login?"Sign in to your private UMBRA demo workspace.":"Create a separate login for your demo workspace.";
  document.getElementById("authMessage").textContent="";
 }
-function showAuthMessage(message){document.getElementById("authMessage").textContent=message;}
+function showAuthMessage(message){const el=document.getElementById("authMessage");if(el){el.textContent=message||"";el.style.display=message?"block":"";}}
 function showRecoveryMode(){
  document.querySelector(".auth-tabs").classList.add("hidden");
  ["loginForm","registerForm","resetPasswordForm","resendConfirmationForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
@@ -667,27 +668,42 @@ document.getElementById("updatePasswordForm").addEventListener("submit",async e=
 supabaseClient?.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")showRecoveryMode();});
 document.getElementById("customerType").addEventListener("change",e=>{const business=e.target.value==="business";document.getElementById("authGate").classList.toggle("business-mode",business);document.getElementById("authGate").classList.toggle("personal-mode",!business)});
 async function activateSupabaseUser(user){
- if(activeUserId===user.id&&document.body.classList.contains("session-active"))return;showAuthMessage("Loading your private demo workspace…");
- const [accountResult,profileResult]=await Promise.all([
-  supabaseClient.from("demo_accounts").select("id,account_name,currency,simulated_balance").eq("user_id",user.id).order("created_at"),
-  supabaseClient.from("profiles").select("id,full_name,email").eq("id",user.id).maybeSingle()
- ]);
- if(accountResult.error){showAuthMessage("Signed in, but demo accounts could not be loaded: "+accountResult.error.message);return}
- loadStateForUser(user.id,accountResult.data||[]);loadProfileForUser(user);
+ if(activeUserId===user.id&&document.body.classList.contains("session-active"))return;
+ showAuthMessage("Login accepted. Loading your demo workspace…");
+ let accountResult={data:[],error:null},profileResult={data:null,error:null};
+ try{
+  [accountResult,profileResult]=await Promise.all([
+   supabaseClient.from("demo_accounts").select("id,account_name,currency,simulated_balance").eq("user_id",user.id).order("created_at"),
+   supabaseClient.from("profiles").select("id,full_name,email").eq("id",user.id).maybeSingle()
+  ]);
+ }catch(error){accountResult={data:[],error};}
+ loadStateForUser(user.id,accountResult.error?[]:(accountResult.data||[]));loadProfileForUser(user);
  if(profileResult.data&&profileResult.data.full_name&&!profileDetails.name)profileDetails.name=profileResult.data.full_name;
  if(profileResult.data&&profileResult.data.email)profileDetails.email=profileResult.data.email;
  saveProfileDetails();document.body.classList.add("session-active");
  const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
  document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
  const cardName=document.querySelector(".card-foot span");if(cardName)cardName.textContent=safe((profileDetails.businessName||name).toUpperCase().slice(0,22));
- renderProfile();render();showAuthMessage("");
+ renderProfile();render();
+ const status=document.getElementById("workspaceStatus");
+ if(accountResult.error){status.textContent="You are signed in. Demo account records could not be loaded, so temporary sample balances are shown. Details: "+accountResult.error.message;status.style.display="block";}
+ else{status.textContent="";status.style.display="none";}
+ showAuthMessage("");
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPass").value;if(!email||!password)return;
  if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
  const button=document.querySelector("#loginForm button[type=submit]");button.disabled=true;showAuthMessage("Signing in…");
- try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;document.getElementById("loginPass").value="";await activateSupabaseUser(data.user);}
- catch(error){const message=(error.message||"").toLowerCase();showAuthMessage(message.includes("invalid login credentials")?"Those details do not match an active login. If you have just registered, confirm your email first using the link sent by Supabase. You can request another confirmation email, or use Forgot password if you already confirmed your address.":(error.message||"Could not sign in. Please try again."));}finally{button.disabled=false;}
+ try{
+  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+  if(error)throw error;
+  if(!data||!data.user)throw new Error("Supabase returned no customer session. Please try again.");
+  document.getElementById("loginPass").value="";
+  await activateSupabaseUser(data.user);
+ }catch(error){
+  const message=(error&&error.message?error.message:"Unknown sign-in error").toLowerCase();
+  showAuthMessage(message.includes("invalid login credentials")?"Supabase rejected this email/password combination. If the email is confirmed, use Forgot password to set a fresh password, then sign in again.":(error.message||"Sign-in failed. Please try again."));
+ }finally{button.disabled=false;}
 });
 document.getElementById("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
