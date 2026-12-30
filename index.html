@@ -140,12 +140,18 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Your demo password" required></div>
     <button class="primary" type="submit">Sign in →</button>
     <button class="link auth-secondary" id="forgotPassword" type="button">Forgot password?</button>
+    <button class="link auth-secondary" id="showResendConfirmation" type="button">Resend confirmation email</button>
     <div class="auth-legal">Sign in uses Supabase authentication. This remains a demonstration: no real bank account or financial service is provided.</div>
    </form>
    <form id="resetPasswordForm" class="auth-form hidden">
     <div><label for="resetEmail">Email address</label><input id="resetEmail" type="email" autocomplete="email" required></div>
     <button class="primary" type="submit">Send password reset email</button>
     <button class="secondary auth-secondary" type="button" id="cancelReset">Back to sign in</button>
+   </form>
+   <form id="resendConfirmationForm" class="auth-form hidden">
+    <div><label for="confirmationEmail">Email address used to register</label><input id="confirmationEmail" type="email" autocomplete="email" required></div>
+    <button class="primary" type="submit">Resend confirmation email</button>
+    <button class="secondary auth-secondary" type="button" id="cancelConfirmation">Back to sign in</button>
    </form>
    <form id="updatePasswordForm" class="auth-form hidden">
     <div><label for="newPassword">New password (minimum 8 characters)</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required></div>
@@ -601,7 +607,7 @@ function setAuthMode(mode){
  const login=mode==="login";
  document.querySelector(".auth-tabs").classList.remove("hidden");
  document.getElementById("loginForm").classList.toggle("hidden",!login);document.getElementById("registerForm").classList.toggle("hidden",login);
- document.getElementById("resetPasswordForm").classList.add("hidden");document.getElementById("updatePasswordForm").classList.add("hidden");
+ document.getElementById("resetPasswordForm").classList.add("hidden");document.getElementById("resendConfirmationForm").classList.add("hidden");document.getElementById("updatePasswordForm").classList.add("hidden");
  document.getElementById("loginTab").classList.toggle("active",login);document.getElementById("registerTab").classList.toggle("active",!login);
  document.getElementById("authTitle").textContent=login?"Welcome back":"Create your demo workspace";
  document.getElementById("authIntro").textContent=login?"Sign in to your private UMBRA demo workspace.":"Create a separate login for your demo workspace.";
@@ -610,13 +616,22 @@ function setAuthMode(mode){
 function showAuthMessage(message){document.getElementById("authMessage").textContent=message;}
 function showRecoveryMode(){
  document.querySelector(".auth-tabs").classList.add("hidden");
- ["loginForm","registerForm","resetPasswordForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ ["loginForm","registerForm","resetPasswordForm","resendConfirmationForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  document.getElementById("updatePasswordForm").classList.remove("hidden");
  document.getElementById("authTitle").textContent="Choose a new password";
  document.getElementById("authIntro").textContent="Create a new password for your UMBRA demo login.";
  showAuthMessage("Enter and confirm your new password.");
 }
 document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("login"));document.getElementById("registerTab").addEventListener("click",()=>setAuthMode("register"));
+document.getElementById("showResendConfirmation").addEventListener("click",()=>{
+ document.getElementById("confirmationEmail").value=document.getElementById("loginEmail").value.trim();
+ document.querySelector(".auth-tabs").classList.add("hidden");
+ ["loginForm","registerForm","resetPasswordForm","updatePasswordForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
+ document.getElementById("resendConfirmationForm").classList.remove("hidden");
+ document.getElementById("authTitle").textContent="Confirm your email";
+ document.getElementById("authIntro").textContent="Request another confirmation link for a registration that has not yet been confirmed.";
+ showAuthMessage("");
+});
 document.getElementById("forgotPassword").addEventListener("click",()=>{
  const email=document.getElementById("loginEmail").value.trim();
  document.getElementById("resetEmail").value=email;
@@ -628,6 +643,13 @@ document.getElementById("forgotPassword").addEventListener("click",()=>{
  showAuthMessage(email?"":"Enter your email address below.");
 });
 document.getElementById("cancelReset").addEventListener("click",()=>setAuthMode("login"));
+document.getElementById("cancelConfirmation").addEventListener("click",()=>setAuthMode("login"));
+document.getElementById("resendConfirmationForm").addEventListener("submit",async e=>{
+ e.preventDefault();const email=document.getElementById("confirmationEmail").value.trim();if(!email||!supabaseClient)return;
+ const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Sending a new confirmation email…");
+ try{const {error}=await supabaseClient.auth.resend({type:"signup",email,options:{emailRedirectTo:window.location.origin+"/"}});if(error)throw error;showAuthMessage("If this address has a pending registration, a new confirmation email has been requested. Check your inbox and spam folder.");}
+ catch(error){showAuthMessage(error.message||"Could not resend the confirmation email. You can also try password reset.");}finally{button.disabled=false;}
+});
 document.getElementById("resetPasswordForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=document.getElementById("resetEmail").value.trim();if(!email||!supabaseClient)return;
  const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Requesting a password reset…");
@@ -665,7 +687,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
  const button=document.querySelector("#loginForm button[type=submit]");button.disabled=true;showAuthMessage("Signing in…");
  try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;document.getElementById("loginPass").value="";await activateSupabaseUser(data.user);}
- catch(error){showAuthMessage(error.message||"Could not sign in. Please try again.");}finally{button.disabled=false;}
+ catch(error){const message=(error.message||"").toLowerCase();showAuthMessage(message.includes("invalid login credentials")?"Those details do not match an active login. If you have just registered, confirm your email first using the link sent by Supabase. You can request another confirmation email, or use Forgot password if you already confirmed your address.":(error.message||"Could not sign in. Please try again."));}finally{button.disabled=false;}
 });
 document.getElementById("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
@@ -675,8 +697,9 @@ document.getElementById("registerForm").addEventListener("submit",async e=>{
  const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating your secure demo login…");
  try{const {data,error}=await supabaseClient.auth.signUp({email:profile.email,password,options:{data:{full_name:profile.name,account_type:profile.type,business_name:profile.businessName},emailRedirectTo:window.location.origin+"/"}});
   if(error)throw error;document.getElementById("registerPass").value="";
-  if(data.session&&data.user){await activateSupabaseUser(data.user);showAuthMessage("Your demo login is ready.");}
-  else{setAuthMode("login");document.getElementById("loginEmail").value=profile.email;showAuthMessage("Registration started. Check your email and confirm your address, then return here to sign in.");}
+  if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){setAuthMode("login");document.getElementById("loginEmail").value=profile.email;showAuthMessage("An account already exists for this email address. Sign in with its existing password, or choose Forgot password if you cannot remember it.");}
+  else if(data.session&&data.user){await activateSupabaseUser(data.user);showAuthMessage("Your demo login is ready.");}
+  else{setAuthMode("login");document.getElementById("loginEmail").value=profile.email;document.getElementById("confirmationEmail").value=profile.email;showAuthMessage("Registration received. Before signing in, open the confirmation email from Supabase and tap its confirmation link. If it has not arrived, use the resend confirmation option below.");document.getElementById("resendConfirmationForm").classList.remove("hidden");}
  }catch(error){showAuthMessage(error.message||"Could not create your demo login. Please try again.");}finally{button.disabled=false;}
 });
 document.getElementById("createAnotherAccount").addEventListener("click",async()=>{
