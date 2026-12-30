@@ -615,6 +615,25 @@ function setAuthMode(mode){
  document.getElementById("authMessage").textContent="";
 }
 function showAuthMessage(message){const el=document.getElementById("authMessage");if(el){el.textContent=message||"";el.style.display=message?"block":"";}}
+function friendlyAuthError(error,action){
+ const message=String(error?.message||"").toLowerCase();
+ const code=String(error?.code||"").toLowerCase();
+ const status=Number(error?.status||0);
+ if(message.includes("email rate limit")||message.includes("over_email_send_rate_limit")||code.includes("over_email_send_rate_limit")){
+  return "Email sending is temporarily rate-limited. Please do not keep registering or requesting another link. Wait before trying again. UMBRA's current built-in email service has a very low shared sending limit, so new customers may also be affected.";
+ }
+ if(message.includes("rate limit")||message.includes("too many requests")||status===429||code.includes("over_request_rate_limit")){
+  return "Too many attempts were made in a short period. Please wait before trying again. Your details have not necessarily been rejected.";
+ }
+ if(message.includes("already registered")||message.includes("already been registered")||message.includes("user already registered")){
+  return "An account may already exist for this email. Return to sign in, or use Forgot password if needed.";
+ }
+ if(message.includes("invalid email"))return "Please enter a valid email address.";
+ if(message.includes("password")&& (message.includes("weak")||message.includes("short")||message.includes("least"))){
+  return "Please choose a stronger password with at least 8 characters.";
+ }
+ return error?.message||("Could not "+action+". Please try again later.");
+}
 function showRecoveryMode(){
  document.querySelector(".auth-tabs").classList.add("hidden");
  ["loginForm","registerForm","resetPasswordForm","resendConfirmationForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
@@ -649,13 +668,13 @@ document.getElementById("resendConfirmationForm").addEventListener("submit",asyn
  e.preventDefault();const email=document.getElementById("confirmationEmail").value.trim();if(!email||!supabaseClient)return;
  const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Sending a new confirmation email…");
  try{const {error}=await supabaseClient.auth.resend({type:"signup",email,options:{emailRedirectTo:window.location.origin+"/"}});if(error)throw error;showAuthMessage("If this address has a pending registration, a new confirmation email has been requested. Check your inbox and spam folder.");}
- catch(error){showAuthMessage(error.message||"Could not resend the confirmation email. You can also try password reset.");}finally{button.disabled=false;}
+ catch(error){showAuthMessage(friendlyAuthError(error,"resend the confirmation email"));}finally{button.disabled=false;}
 });
 document.getElementById("resetPasswordForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=document.getElementById("resetEmail").value.trim();if(!email||!supabaseClient)return;
  const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Requesting a password reset…");
  try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;showAuthMessage("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");}
- catch(error){showAuthMessage(error.message||"Could not request a password reset.");}finally{button.disabled=false;}
+ catch(error){showAuthMessage(friendlyAuthError(error,"request a password reset"));}finally{button.disabled=false;}
 });
 document.getElementById("updatePasswordForm").addEventListener("submit",async e=>{
  e.preventDefault();const password=document.getElementById("newPassword").value,confirmPassword=document.getElementById("confirmNewPassword").value;
@@ -707,7 +726,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
 });
 document.getElementById("registerForm").addEventListener("submit",async e=>{
  e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
- const password=document.getElementById("registerPass").value;if(!profile.name||!profile.email||password.length<8)return;
+ const password=document.getElementById("registerPass").value;if(!profile.name){showAuthMessage("Enter your full name or demo display name.");return}if(!profile.email){showAuthMessage("Enter your email address.");return}if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profile.email)){showAuthMessage("Enter a valid email address.");return}if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
  if(profile.type==="business"&&!profile.businessName){showAuthMessage("Enter a fictional business display name.");return}
  if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
  const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating your secure demo login…");
@@ -716,7 +735,7 @@ document.getElementById("registerForm").addEventListener("submit",async e=>{
   if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){setAuthMode("login");document.getElementById("loginEmail").value=profile.email;showAuthMessage("An account already exists for this email address. Sign in with its existing password, or choose Forgot password if you cannot remember it.");}
   else if(data.session&&data.user){await activateSupabaseUser(data.user);showAuthMessage("Your demo login is ready.");}
   else{setAuthMode("login");document.getElementById("loginEmail").value=profile.email;document.getElementById("confirmationEmail").value=profile.email;showAuthMessage("Registration received. Before signing in, open the confirmation email from Supabase and tap its confirmation link. If it has not arrived, use the resend confirmation option below.");document.getElementById("resendConfirmationForm").classList.remove("hidden");}
- }catch(error){showAuthMessage(error.message||"Could not create your demo login. Please try again.");}finally{button.disabled=false;}
+ }catch(error){showAuthMessage(friendlyAuthError(error,"create your demo login"));}finally{button.disabled=false;}
 });
 document.getElementById("createAnotherAccount").addEventListener("click",async()=>{
  if(!supabaseClient){document.body.classList.remove("session-active");setAuthMode("register");showAuthMessage("Authentication connection unavailable. Refresh and try again.");return}
