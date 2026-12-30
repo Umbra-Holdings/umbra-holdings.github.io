@@ -33,18 +33,15 @@ service cloud.firestore {
                          .affectedKeys().hasOnly(['full_name', 'email']);
       allow delete: if false;
 
-      // Imported demo account records are visible only to their owner.
-      // Clients cannot create, alter, or delete account records.
+      // Accounts and transactions are nested under the owner's UID path.
+      // This permits owner-scoped collection reads while denying cross-customer access.
+      // Client writes are disabled; trusted Admin SDK migration is server-side.
       match /accounts/{accountId} {
-        allow read: if signedInAs(customerId)
-                    && resource.data.user_id == customerId;
+        allow read: if signedInAs(customerId);
         allow write: if false;
 
-        // Transactions are also read-only and must carry matching ownership IDs.
         match /transactions/{transactionId} {
-          allow read: if signedInAs(customerId)
-                      && resource.data.user_id == customerId
-                      && resource.data.account_id == accountId;
+          allow read: if signedInAs(customerId);
           allow write: if false;
         }
       }
