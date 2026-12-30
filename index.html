@@ -123,6 +123,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .trust-status:before{content:"";width:7px;height:7px;border-radius:50%;background:#70CDE8}
 @media(max-width:520px){.trust-grid{grid-template-columns:1fr}.trust-tile{padding:15px}}
 
+.top-actions{display:flex;align-items:center;gap:10px}.top-actions #createAnotherAccount{font-size:12px;padding:9px 12px;white-space:nowrap}@media(max-width:520px){.top-actions{gap:6px}.top-actions #createAnotherAccount{font-size:10px;padding:8px 9px}}
 </style>
 </head>
 <body>
@@ -167,7 +168,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  </div>
 </section>
 <div class="shell" id="appShell">
-<header class="top"><div class="brand"><div class="mark">U</div>UMBRA <span style="color:var(--gold)">FINANCIAL BANKING</span></div><button class="profile profile-button" id="signOut" type="button" aria-label="Sign out of demo" title="Sign out">D</button></header>
+<header class="top"><div class="brand"><div class="mark">U</div>UMBRA <span style="color:var(--gold)">FINANCIAL BANKING</span></div><div class="top-actions"><button class="secondary" id="createAnotherAccount" type="button">Create another account</button><button class="profile profile-button" id="signOut" type="button" aria-label="Sign out of demo" title="Sign out">D</button></div></header>
 <div class="demo">⚠ DEMONSTRATION ONLY · TEST MONEY · NO REAL VALUE <span id="customerModeLabel" style="float:right">PERSONAL DEMO</span></div>
 <main><h1 class="visually-hidden">UMBRA FINANCIAL BANKING demonstration app</h1>
 <section id="home" class="view active">
@@ -677,6 +678,12 @@ document.getElementById("registerForm").addEventListener("submit",async e=>{
   if(data.session&&data.user){await activateSupabaseUser(data.user);showAuthMessage("Your demo login is ready.");}
   else{setAuthMode("login");document.getElementById("loginEmail").value=profile.email;showAuthMessage("Registration started. Check your email and confirm your address, then return here to sign in.");}
  }catch(error){showAuthMessage(error.message||"Could not create your demo login. Please try again.");}finally{button.disabled=false;}
+});
+document.getElementById("createAnotherAccount").addEventListener("click",async()=>{
+ if(!supabaseClient){document.body.classList.remove("session-active");setAuthMode("register");showAuthMessage("Authentication connection unavailable. Refresh and try again.");return}
+ const button=document.getElementById("createAnotherAccount");button.disabled=true;
+ try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;activeUserId=null;document.body.classList.remove("session-active");state=prepareState(null);setAuthMode("register");document.getElementById("authGate").scrollTop=0;showAuthMessage("Create a separate customer login using a different email address.");}
+ catch(error){showAuthMessage(error.message||"Could not switch account.");}finally{button.disabled=false;}
 });
 document.getElementById("signOut").addEventListener("click",async()=>{
  if(!supabaseClient){showAuthMessage("Authentication connection is unavailable.");return}
