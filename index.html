@@ -624,12 +624,16 @@ const demoProfileKey="umbraDemoProfileV1";
 const demoDocumentsKey="umbraDemoDocumentsV1";
 let profileDetails={name:"",email:"",type:"personal",country:"United Kingdom",businessName:"",dob:"",address:""};
 let profileDocuments=[];
-function loadProfileForUser(user){
- const uid=user.uid;let saved={};try{saved=JSON.parse(localStorage.getItem(userStorageKey(demoProfileKey,uid))||"{}")||{}}catch(e){}
- profileDetails={name:saved.name||user.displayName||"",email:user.email||saved.email||"",type:saved.type||"personal",country:saved.country||"United Kingdom",businessName:saved.businessName||"",dob:saved.dob||"",address:saved.address||""};
- profileDocuments=[];try{const docs=JSON.parse(localStorage.getItem(userStorageKey(demoDocumentsKey,uid))||"[]");if(Array.isArray(docs))profileDocuments=docs}catch(e){}
+function loadProfileForUser(user,profileRow={},workspaceData={}){
+ profileDetails={name:profileRow.full_name||user.displayName||"",email:user.email||profileRow.email||"",type:profileRow.customer_type||"personal",country:profileRow.country||"United Kingdom",businessName:profileRow.business_name||"",dob:profileRow.dob||"",address:profileRow.address||""};
+ profileDocuments=Array.isArray(workspaceData.profileDocuments)?workspaceData.profileDocuments:[];
 }
-function saveProfileDetails(){if(!activeUserId)return false;try{localStorage.setItem(userStorageKey(demoProfileKey),JSON.stringify(profileDetails));return true}catch(e){return false}}
+async function saveProfileDetails(){
+ if(!activeUserId||!firebaseAuth.currentUser||firebaseAuth.currentUser.uid!==activeUserId)return false;
+ const user=firebaseAuth.currentUser,customerRef=firebaseDb.collection("customers").doc(activeUserId);
+ await customerRef.set({full_name:profileDetails.name,email:user.email||profileDetails.email,customer_type:profileDetails.type,business_name:profileDetails.businessName||"",country:profileDetails.country||"United Kingdom",dob:profileDetails.dob||"",address:profileDetails.address||""},{merge:true});
+ return await save();
+}
 function renderProfile(){
  const fields={profileName:profileDetails.name,profileEmail:profileDetails.email,profileType:profileDetails.type,profileCountry:profileDetails.country,profileBusinessName:profileDetails.businessName,profileDob:profileDetails.dob,profileAddress:profileDetails.address};
  Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=value||""});
@@ -661,8 +665,8 @@ document.getElementById("profileForm").addEventListener("submit",async e=>{
  e.preventDefault();const input=document.getElementById("documentFile"),file=input.files&&input.files[0];if(!file)return;
  if(file.size>10*1024*1024){document.getElementById("documentMessage").textContent="Choose a file smaller than 10 MB for this demo.";return;}
  profileDocuments.unshift({id:"DOC-"+Date.now(),type:document.getElementById("documentType").value,name:file.name,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),status:"Selected locally · Not submitted",size:file.size});
- try{localStorage.setItem(userStorageKey(demoDocumentsKey),JSON.stringify(profileDocuments));document.getElementById("documentMessage").textContent="Document added to this browser's demo list. No file was uploaded to UMBRA or sent for review.";}
- catch(err){profileDocuments.shift();document.getElementById("documentMessage").textContent="Could not save document details in browser storage.";}
+ try{await save();document.getElementById("documentMessage").textContent="Document details saved to your Firebase demo profile. The file itself was not uploaded or sent for review.";}
+ catch(err){profileDocuments.shift();document.getElementById("documentMessage").textContent="Could not save document details to Firebase.";}
  input.value="";renderProfile();
 });
 function setAuthMode(mode){
@@ -755,9 +759,10 @@ async function activateFirebaseUser(user){
  const uid=user.uid;if(activeUserId===uid&&document.body.classList.contains("session-active"))return;
  showAuthMessage("Login accepted. Loading your demo workspace…");
  const customerRef=firebaseDb.collection("customers").doc(uid);
- const [accountsSnap,profileSnap]=await Promise.all([
+ const [accountsSnap,profileSnap,workspaceSnap]=await Promise.all([
   customerRef.collection("accounts").orderBy("created_at").get(),
-  customerRef.get()
+  customerRef.get(),
+  customerRef.collection("workspace").doc("state").get()
  ]);
  if(!profileSnap.exists)throw new Error("The Firebase customer profile is missing. Ask the demo owner to complete the migration.");
  const remoteAccounts=accountsSnap.docs.map(doc=>({id:doc.id,...doc.data()}));
@@ -769,11 +774,8 @@ async function activateFirebaseUser(user){
   const amount=Number.isSafeInteger(data.amount_minor)?data.amount_minor/100:Number(data.amount);
   return {id:doc.id,kind:type.includes("transfer")?"transfer":"purchase",title:String(data.description||"Demo transaction"),direction,amount,date,reference:String(data.reference||data.status||"Demo record")};
  }));
- const profileRow=profileSnap.data();
- loadStateForUser(uid,remoteAccounts,remoteTransactions);loadProfileForUser(user);
- if(profileRow?.full_name)profileDetails.name=profileRow.full_name;
- if(profileRow?.email)profileDetails.email=profileRow.email;
- saveProfileDetails();document.body.classList.add("session-active");
+ const profileRow=profileSnap.data(),workspaceData=workspaceSnap.exists?workspaceSnap.data():{};
+ loadStateForUser(uid,remoteAccounts,remoteTransactions,workspaceData);loadProfileForUser(user,profileRow,workspaceData);document.body.classList.add("session-active");
  const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
  document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();
  document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
