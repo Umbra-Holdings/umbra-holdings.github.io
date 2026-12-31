@@ -157,8 +157,9 @@ test("browser registration, verification gate, Firebase records, activities, ref
     return (await window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current").get()).data().balance_minor;
   }), 245884);
   await mobilePage.locator("#signOut").click();
-  assert.equal(await mobilePage.locator("body").evaluate(node => node.classList.contains("session-active")), false);
+  await mobilePage.waitForFunction(() => !document.body.classList.contains("session-active"), null, { timeout: 10000 });
   await page.locator("#signOut").click();
+  await page.waitForFunction(() => !document.body.classList.contains("session-active"), null, { timeout: 10000 });
   await page.locator("#forgotPassword").click();
   await page.locator("#resetEmail").fill(email);
   await page.locator('#resetPasswordForm button[type="submit"]').click();
