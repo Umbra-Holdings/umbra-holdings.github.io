@@ -869,6 +869,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  try{
   await firebasePersistenceReady;const credential=await firebaseAuth.signInWithEmailAndPassword(email,password),user=credential.user;
   if(!user)throw new Error("Firebase returned no customer session.");
+  await user.reload();
   if(!user.emailVerified){await user.sendEmailVerification(firebaseActionSettings);await firebaseAuth.signOut();showAuthMessage("Please verify your email before entering the demo workspace. A verification email has been requested.");return;}
   document.getElementById("loginPass").value="";await activateFirebaseUser(user);
  }catch(error){showAuthMessage(friendlyAuthError(error,"sign in"));}
