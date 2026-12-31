@@ -43,7 +43,6 @@ service cloud.firestore {
         && data.operation_id == operationId && data.created_at is timestamp
         && beforeAccount.user_id == customerId && beforeAccount.balance_minor is int
         && afterAccount.user_id == customerId && afterAccount.last_operation_id == operationId
-        && afterAccount.simulated_balance == afterAccount.balance_minor / 100
         && ((data.direction == 'out' && afterAccount.balance_minor == beforeAccount.balance_minor - data.amount_minor)
           || (data.direction == 'in' && afterAccount.balance_minor == beforeAccount.balance_minor + data.amount_minor))
         && (data.transaction_type != 'transfer' || (data.recipient_name is string && data.recipient_name.size() > 0 && data.recipient_name.size() <= 100
