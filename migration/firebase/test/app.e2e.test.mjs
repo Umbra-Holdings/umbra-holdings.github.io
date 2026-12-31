@@ -61,7 +61,8 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#loginEmail").fill(email);
   await page.locator("#loginPass").fill(password);
   await page.locator('#loginForm button[type="submit"]').click();
-  await page.locator("body.session-active").waitFor({ timeout: 20000 });
+  try{await page.locator("body.session-active").waitFor({ timeout: 20000 });}
+  catch(error){const state=await page.evaluate(()=>({message:document.querySelector("#authMessage")?.textContent,status:document.querySelector("#workspaceStatus")?.textContent,user:window.umbraFirebase.auth().currentUser?{emailVerified:window.umbraFirebase.auth().currentUser.emailVerified,email:window.umbraFirebase.auth().currentUser.email}:null}));throw new Error("Firebase login did not open the workspace: "+JSON.stringify(state)+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));}
   let records = await page.evaluate(async () => {
     const uid = window.umbraFirebase.auth().currentUser.uid, customer = window.umbraFirebase.db.collection("customers").doc(uid);
     const [profile, accounts] = await Promise.all([customer.get(), customer.collection("accounts").get()]);
