@@ -822,11 +822,11 @@ async function activateFirebaseUser(user){
  const remoteAccounts=accountsSnap.docs.map(doc=>({id:doc.id,...doc.data()}));
  if(remoteAccounts.length!==3)throw new Error("Firebase account data is incomplete. The demo workspace was not opened.");
  const transactionSnapshots=await Promise.all(remoteAccounts.map(account=>customerRef.collection("accounts").doc(account.id).collection("transactions").get()));
- const remoteTransactions=transactionSnapshots.flatMap(snapshot=>snapshot.docs.map(doc=>{
+ const remoteTransactions=transactionSnapshots.flatMap((snapshot,index)=>snapshot.docs.map(doc=>{
   const data=doc.data(),dateValue=data.created_at?.toDate?data.created_at.toDate():new Date(data.created_at||Date.now()),date=Number.isFinite(dateValue.getTime())?dateValue.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"Date unavailable";
   const type=String(data.transaction_type||"").toLowerCase(),direction=data.direction||(type.includes("deposit")?"in":"out");
   const amount=Number.isSafeInteger(data.amount_minor)?data.amount_minor/100:Number(data.amount);
-  return {id:doc.id,kind:type.includes("transfer")?"transfer":type.includes("deposit")?"incoming":type.includes("recurring")?"recurring":"purchase",title:String(data.description||"Demo transaction"),direction,amount,date,reference:String(data.reference||data.status||"Demo record")};
+  return {id:doc.id,account_id:remoteAccounts[index].id,kind:type.includes("transfer")?"transfer":type.includes("deposit")?"incoming":type.includes("recurring")?"recurring":"purchase",title:String(data.description||"Demo transaction"),direction,amount,date,reference:String(data.reference||data.status||"Demo record")};
  }));
  const profileRow=profileSnap.data(),workspaceData=workspaceSnap.exists?workspaceSnap.data():{};
  loadStateForUser(uid,remoteAccounts,remoteTransactions,workspaceData);
