@@ -399,7 +399,7 @@ if(firebaseReady&&emulatorRequested&&["localhost","127.0.0.1"].includes(window.l
 }
 const firebasePersistenceReady=firebaseReady?firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL):Promise.reject(new Error("Firebase configuration did not load."));
 const firebaseActionSettings={url:window.location.origin+window.location.pathname,handleCodeInApp:false};
-let passwordResetCode=null;
+let passwordResetCode=null,registrationInProgress=false;
 const initialAccounts=[{id:"current",name:"Current account",number:"•• 4821",balance:2450.75},{id:"savings",name:"Savings pot",number:"•• 1906",balance:5200.00},{id:"spaces",name:"Everyday pot",number:"•• 7732",balance:385.40}];
 const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -882,7 +882,7 @@ document.getElementById("registerForm").addEventListener("submit",async e=>{
  if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
  if(profile.type==="business"&&!profile.businessName){showAuthMessage("Enter a fictional business display name.");return}
  if(!firebaseReady){showAuthMessage("Firebase could not be initialised. Refresh the page and try again.");return}
- const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating or safely resuming your Firebase demo account…");
+ const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;registrationInProgress=true;showAuthMessage("Creating or safely resuming your Firebase demo account…");
  let user=null;
  try{
   await firebasePersistenceReady;
@@ -902,7 +902,7 @@ document.getElementById("registerForm").addEventListener("submit",async e=>{
  }catch(error){
   if(firebaseAuth.currentUser)try{await firebaseAuth.signOut()}catch(_){}
   showAuthMessage("Firebase registration setup did not finish: "+friendlyAuthError(error,"create your demo account")+". Retry with the same email and password; setup is safe to resume.");
- }finally{button.disabled=false;}
+ }finally{registrationInProgress=false;button.disabled=false;}
 });
 document.getElementById("createAnotherAccount").addEventListener("click",async()=>{
  if(!firebaseAuth){document.body.classList.remove("session-active");setAuthMode("register");showAuthMessage("Firebase connection unavailable. Refresh and try again.");return}
@@ -923,7 +923,7 @@ document.getElementById("signOut").addEventListener("click",async()=>{
   const handled=await handleFirebaseActionCode();
   if(!handled)firebaseAuth.onAuthStateChanged(async user=>{
    if(user&&user.emailVerified){try{await activateFirebaseUser(user)}catch(error){showAuthMessage(friendlyAuthError(error,"load the demo workspace"));}}
-   else if(user&&!user.emailVerified){showAuthMessage("Please verify your email address before entering the demo workspace.");try{await firebaseAuth.signOut()}catch(_){}}
+   else if(user&&!user.emailVerified){if(registrationInProgress)return;showAuthMessage("Please verify your email address before entering the demo workspace.");try{await firebaseAuth.signOut()}catch(_){}}
    else{activeUserId=null;document.body.classList.remove("session-active");}
   });
  }catch(error){showAuthMessage("Firebase connection unavailable: "+friendlyAuthError(error,"initialise Firebase"));}
