@@ -25,30 +25,46 @@ service cloud.firestore {
           || (accountId == 'savings' && data.account_name == 'Savings pot' && data.balance_minor == 520000 && data.simulated_balance == 5200)
           || (accountId == 'spaces' && data.account_name == 'Everyday pot' && data.balance_minor == 38540 && data.simulated_balance == 385.40));
     }
-    function validOperation(customerId, accountId, operationId) {
-      let data = request.resource.data;
-      let accountPath = /databases/$(database)/documents/customers/$(customerId)/accounts/$(accountId);
-      let beforeAccount = get(accountPath).data;
-      let afterAccount = getAfter(accountPath).data;
-      return signedInAs(customerId)
-        && data.keys().hasOnly(['account_id','user_id','transaction_type','direction','amount_minor','amount','currency','status','description','reference','operation_id','created_at','recipient_name','recipient_bank','recipient_sort_code_last2','recipient_account_last4','income_type','tax_withheld_minor'])
+    function validOperationData(data, customerId, accountId, operationId) {
+      return data.keys().hasOnly(['account_id','user_id','transaction_type','direction','amount_minor','amount','currency','status','description','reference','operation_id','created_at','recipient_name','recipient_bank','recipient_sort_code_last2','recipient_account_last4','income_type','tax_withheld_minor'])
         && data.keys().hasAll(['account_id','user_id','transaction_type','direction','amount_minor','amount','currency','status','description','reference','operation_id','created_at'])
         && data.account_id == accountId && data.user_id == customerId
         && data.transaction_type in ['transfer','deposit','purchase','recurring']
         && ((data.transaction_type == 'deposit' && data.direction == 'in') || (data.transaction_type != 'deposit' && data.direction == 'out'))
         && data.amount_minor is int && data.amount_minor > 0 && data.amount_minor <= 10000000
-        && data.amount is number && data.amount > 0 && data.amount <= 100000 && data.currency == 'GBP' && data.status == 'simulated'
+        && data.amount is number && data.amount > 0 && data.amount <= 100000
+        && data.currency == 'GBP' && data.status == 'simulated'
         && data.description is string && data.description.size() > 0 && data.description.size() <= 120
         && data.reference is string && data.reference.size() <= 80
         && data.operation_id == operationId && data.created_at is timestamp
-        && beforeAccount.user_id == customerId && beforeAccount.balance_minor is int
-        && afterAccount.user_id == customerId && afterAccount.last_operation_id == operationId
-        && ((data.direction == 'out' && afterAccount.balance_minor == beforeAccount.balance_minor - data.amount_minor)
-          || (data.direction == 'in' && afterAccount.balance_minor == beforeAccount.balance_minor + data.amount_minor))
         && (data.transaction_type != 'transfer' || (data.recipient_name is string && data.recipient_name.size() > 0 && data.recipient_name.size() <= 100
           && data.recipient_bank is string && data.recipient_bank.size() <= 80
           && data.recipient_sort_code_last2 is string && data.recipient_sort_code_last2.matches('^[0-9]{2}$')
-          && data.recipient_account_last4 is string && data.recipient_account_last4.matches('^[0-9]{4}$')));
+          && data.recipient_account_last4 is string && data.recipient_account_last4.matches('^[0-9]{4}$')))
+        && (data.transaction_type != 'deposit' || (data.income_type is string && data.income_type.size() <= 40
+          && data.tax_withheld_minor is int && data.tax_withheld_minor >= 0 && data.tax_withheld_minor <= data.amount_minor));
+    }
+    function validOperationPair(data, customerId, accountId) {
+      let accountPath = /databases/$(database)/documents/customers/$(customerId)/accounts/$(accountId);
+      let beforeAccount = get(accountPath).data;
+      let afterAccount = getAfter(accountPath).data;
+      return beforeAccount.user_id == customerId && beforeAccount.balance_minor is int
+        && afterAccount.user_id == customerId
+        && ((data.direction == 'out' && afterAccount.balance_minor == beforeAccount.balance_minor - data.amount_minor)
+          || (data.direction == 'in' && afterAccount.balance_minor == beforeAccount.balance_minor + data.amount_minor));
+    }
+    function validOperationCreate(customerId, accountId, operationId) {
+      let data = request.resource.data;
+      return signedInAs(customerId)
+        && validOperationData(data, customerId, accountId, operationId)
+        && validOperationPair(data, customerId, accountId);
+    }
+    function validAccountOperation(customerId, accountId, operationId) {
+      let operationPath = /databases/$(database)/documents/customers/$(customerId)/accounts/$(accountId)/transactions/$(operationId);
+      let operation = getAfter(operationPath).data;
+      return existsAfter(operationPath)
+        && validOperationData(operation, customerId, accountId, operationId)
+        && validOperationPair(operation, customerId, accountId);
     }
     function validWorkspace() {
       let data = request.resource.data;
@@ -82,11 +98,11 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance_minor','last_operation_id'])
           && request.resource.data.last_operation_id is string
           && existsAfter(/databases/$(database)/documents/customers/$(customerId)/accounts/$(accountId)/transactions/$(request.resource.data.last_operation_id))
-          && validOperation(customerId, accountId, request.resource.data.last_operation_id);
+          && validAccountOperation(customerId, accountId, request.resource.data.last_operation_id);
         allow delete: if false;
         match /transactions/{transactionId} {
           allow read: if signedInAs(customerId);
-          allow create: if validOperation(customerId, accountId, transactionId);
+          allow create: if validOperationCreate(customerId, accountId, transactionId);
           allow update, delete: if false;
         }
       }
