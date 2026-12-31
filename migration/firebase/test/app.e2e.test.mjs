@@ -43,7 +43,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#customerEmail").fill(email);
   await page.locator("#registerPass").fill(password);
   await page.locator('#registerForm button[type="submit"]').click();
-  try{await page.waitForFunction(() => /Firebase demo account|Firebase registration setup did not finish/.test(document.querySelector("#authMessage")?.textContent||""), null, { timeout: 20000 });}
+  try{await page.waitForFunction(() => /Your Firebase demo account|Firebase registration setup did not finish/.test(document.querySelector("#authMessage")?.textContent||""), null, { timeout: 20000 });}
   catch(error){const state=await page.evaluate(()=>({message:document.querySelector("#authMessage")?.textContent,ready:!!window.umbraFirebase,formValid:document.querySelector("#registerForm")?.checkValidity()}));throw new Error("Registration did not complete: "+JSON.stringify(state)+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));}
   const registrationMessage = await page.locator("#authMessage").innerText();
   assert.match(registrationMessage, /ready|verify the email/i, "registration should create or resume the Firebase customer: "+registrationMessage+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));
