@@ -215,7 +215,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </section>
 <section id="accounts" class="view">
 <div class="section-head"><h2>Accounts</h2><span class="pill">3 demo pots</span></div><div class="accounts" id="allAccounts"></div>
-<div class="panel" style="margin-top:16px"><b>How demo balances work</b><p class="sub">These balances are fictional and stored only in this browser. Payments to another person are simulated in this demo. No bank or payment network is connected.</p></div>
+<div class="panel" style="margin-top:16px"><b>How demo balances work</b><p class="sub">These fictional balances and demo records sync to your Supabase account. Payments to another person are simulated in this demo. No bank or payment network is connected.</p></div>
 </section>
 <section id="transfer" class="view">
 <div class="section-head"><h2>Send money</h2><span class="pill">To another person · another bank</span></div>
@@ -246,7 +246,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div class="section-head"><h2>Receive money</h2><span class="pill">Demo details only</span></div>
 <div class="panel"><div class="demo" style="margin:0 0 14px">TEST DETAILS ONLY · NOT VALID FOR REAL PAYMENTS</div><p class="sub">These fictional details demonstrate the account-information screen. They are not issued by a bank and cannot receive money.</p><div id="receiveAccounts" class="formgrid"></div></div>
 <div class="section-head"><h2>Simulate incoming payment</h2><span class="pill">Synthetic funds</span></div>
-<div class="panel"><form id="receiveForm" class="formgrid"><div class="field"><label for="receiveTo">Credit demo account</label><select id="receiveTo" style="width:100%;padding:13px;border-radius:12px;background:#0b1422;color:white;border:1px solid #34445c"></select></div><div class="field"><label for="receiveAmount">Amount (GBP demo value)</label><input id="receiveAmount" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="0.00" required></div><div class="field"><label for="receiveReference">Payment reference</label><input id="receiveReference" maxlength="40" placeholder="e.g. Demo payment"></div><div class="field"><label for="incomeType">What is this money for?</label><select id="incomeType"><option value="family">Family or friend transfer / gift</option><option value="paye">Salary — UK PAYE tax already deducted</option><option value="salary_unpaid">Salary — tax not deducted</option><option value="selling">Online selling / trading</option><option value="creator">YouTube / creator / platform income</option><option value="business">Self-employed / business income</option><option value="interest">Bank interest</option><option value="other">Other / not sure yet</option></select></div><div class="field"><label for="taxWithheld">Tax already deducted (optional, GBP)</label><input id="taxWithheld" type="number" inputmode="decimal" min="0" max="100000" step="0.01" placeholder="e.g. 240.00"></div><button class="primary" type="submit">Simulate incoming payment →</button><div class="notice">This only changes fictional balances stored in this browser. No bank transfer or external payment occurs.</div><div id="receiveMessage" role="status"></div></form></div>
+<div class="panel"><form id="receiveForm" class="formgrid"><div class="field"><label for="receiveTo">Credit demo account</label><select id="receiveTo" style="width:100%;padding:13px;border-radius:12px;background:#0b1422;color:white;border:1px solid #34445c"></select></div><div class="field"><label for="receiveAmount">Amount (GBP demo value)</label><input id="receiveAmount" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" placeholder="0.00" required></div><div class="field"><label for="receiveReference">Payment reference</label><input id="receiveReference" maxlength="40" placeholder="e.g. Demo payment"></div><div class="field"><label for="incomeType">What is this money for?</label><select id="incomeType"><option value="family">Family or friend transfer / gift</option><option value="paye">Salary — UK PAYE tax already deducted</option><option value="salary_unpaid">Salary — tax not deducted</option><option value="selling">Online selling / trading</option><option value="creator">YouTube / creator / platform income</option><option value="business">Self-employed / business income</option><option value="interest">Bank interest</option><option value="other">Other / not sure yet</option></select></div><div class="field"><label for="taxWithheld">Tax already deducted (optional, GBP)</label><input id="taxWithheld" type="number" inputmode="decimal" min="0" max="100000" step="0.01" placeholder="e.g. 240.00"></div><button class="primary" type="submit">Simulate incoming payment →</button><div class="notice">This only changes fictional balances stored in your Supabase demo account. No bank transfer or external payment occurs.</div><div id="receiveMessage" role="status"></div></form></div>
 <div class="section-head"><h2>Payment requests</h2></div><div class="panel"><form id="requestForm" class="formgrid"><div class="field"><label for="requestAmount">Request amount (GBP demo value)</label><input id="requestAmount" type="number" min="0.01" max="100000" step="0.01" placeholder="0.00" required></div><div class="field"><label for="requestReference">Request reference</label><input id="requestReference" maxlength="40" placeholder="e.g. Invoice 001"></div><button class="secondary" type="submit">Create demo payment request</button><div id="requestMessage" role="status"></div></form><div id="requestsList" class="notice">No demo requests created.</div></div>
 </section>
 <section id="friends" class="view"><div class="section-head"><h2>Friends &amp; Family</h2><span class="pill">Saved shortcuts</span></div><div class="panel"><form id="friendForm" class="formgrid"><div class="field"><label for="friendName">Person or recipient name</label><input id="friendName" maxlength="50" required placeholder="e.g. Alex"></div><div class="field"><label for="friendReference">Payment reference (optional)</label><input id="friendReference" maxlength="40" placeholder="e.g. Shared groceries"></div><button class="primary" type="submit">Save recipient shortcut</button><div id="friendMessage" role="status" class="notice"></div></form><div class="tax-note" style="margin-top:14px">Saved recipients are shortcuts. Payments below are simulated only; no real money or bank details are used.</div><form id="friendSendForm" class="formgrid" style="margin-top:16px"><div class="field"><label for="friendSendTo">Send to saved person</label><select id="friendSendTo"></select></div><div class="field"><label for="friendSendFrom">From demo account</label><select id="friendSendFrom"></select></div><div class="field"><label for="friendSendAmount">Amount (GBP demo value)</label><input id="friendSendAmount" type="number" min="0.01" max="100000" step="0.01" required placeholder="0.00"></div><div class="field"><label for="friendSendRef">Reference (optional)</label><input id="friendSendRef" maxlength="40" placeholder="e.g. Birthday"></div><button class="primary" type="submit">Simulate send to friend →</button><div id="friendSendMessage" class="notice" role="status"></div></form><div id="friendsList" style="margin-top:14px"></div></div></section>
@@ -296,12 +296,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="field" id="profileBusinessWrap"><label for="profileBusinessName">Business name</label><input id="profileBusinessName" maxlength="120"></div>
   <div class="field"><label for="profileDob">Date of birth (personal)</label><input id="profileDob" type="date"></div>
   <div class="field full"><label for="profileAddress">Residential / registered address</label><textarea id="profileAddress" rows="2" maxlength="500"></textarea></div>
-  <div class="field full"><button class="primary" type="submit">Save profile changes</button><p class="sub" id="profileSaveMessage">Changes are stored in this browser only. Use fictional details in this public demo.</p></div>
+  <div class="field full"><button class="primary" type="submit">Save profile changes</button><p class="sub" id="profileSaveMessage">Profile details sync to Supabase. Use fictional details in this public demo.</p></div>
  </form>
 </div>
 <div class="panel" style="margin-top:14px">
  <div class="section-head"><h3>Identity documents</h3><span class="pill">Document centre</span></div>
- <p class="sub">Choose a sample file to preview the document-upload journey. The file itself is not sent or stored; only its filename and demo status are saved in this browser. Do not select real identity documents.</p>
+ <p class="sub">Choose a sample file to preview the document-upload journey. The file is not uploaded; its filename and demo status are saved to your Supabase workspace. Do not select real identity documents.</p>
  <form id="documentForm" class="formgrid">
   <div class="field"><label for="documentType">Document type</label><select id="documentType" required><option value="Passport">Passport</option><option value="National identity card">National identity card</option><option value="Driving licence">Driving licence</option><option value="Proof of address">Proof of address</option><option value="Business registration">Business registration</option><option value="Other supporting document">Other supporting document</option></select></div>
   <div class="field"><label for="documentFile">Choose document file</label><input id="documentFile" type="file" accept=".pdf,.jpg,.jpeg,.png" required></div>
@@ -338,7 +338,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <h3 style="margin:13px 0 6px">Clarity about what is — and is not — connected.</h3>
   <p class="sub">Trust starts with clear information. These statements describe the current UMBRA FINANCIAL BANKING demo, not a production banking service.</p>
   <div class="trust-grid">
-   <div class="trust-tile"><div class="trust-icon">▤</div><b>Data stays in this browser</b><p>Demo balances, activity and profile metadata are stored locally on this device. There is no production customer database or cloud account sync.</p></div>
+   <div class="trust-tile"><div class="trust-icon">▤</div><b>Supabase-backed demo</b><p>Demo balances and transactions are stored in your Supabase account. Never enter real banking, identity or tax information.</p></div>
    <div class="trust-tile"><div class="trust-icon">↗</div><b>No live payments</b><p>Transfers, incoming funds, bills and subscriptions are simulations. No bank, card scheme or payment network is connected.</p></div>
    <div class="trust-tile"><div class="trust-icon">◎</div><b>Identity not verified</b><p>No authorised KYC/KYB provider or reviewer is connected. Profile and document status remains a demonstration only.</p></div>
    <div class="trust-tile"><div class="trust-icon">▣</div><b>No active bank card</b><p>The displayed card is an illustration. It cannot make purchases, withdraw cash or access funds.</p></div>
@@ -350,7 +350,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <div class="panel">
   <div class="review-policy">
    <div><span>01</span><div><b>Use fictional information only</b><div class="sub">Do not enter real names, passwords, bank details, tax identifiers or identity documents.</div></div></div>
-   <div><span>02</span><div><b>Understand local storage</b><div class="sub">Demo data is saved in this browser. Clearing browser data may remove it; it is not a secure account record.</div></div></div>
+   <div><span>02</span><div><b>Understand demo storage</b><div class="sub">Demo records sync to your Supabase account. Clearing browser data does not remove them.</div></div></div>
    <div><span>03</span><div><b>No financial service is provided</b><div class="sub">UMBRA FINANCIAL BANKING is not represented here as an authorised bank or payment institution. No deposits, e-money or payment services are provided.</div></div></div>
   </div>
   <button class="secondary" data-go="faq" type="button" style="width:100%;margin-top:14px">Read Help &amp; FAQs</button>
@@ -364,17 +364,17 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
  <p class="sub">Quick answers about how the UMBRA demonstration works. Use the shortcuts to open the relevant section.</p>
  <div id="faqList" style="margin-top:14px">
   <details class="faq-item"><summary>Is UMBRA FINANCIAL BANKING a real bank?</summary><p>No. This is a non-production product demonstration. UMBRA is not represented here as an authorised bank or payment institution. No real accounts, deposits, e-money or payment services are provided.</p></details>
-  <details class="faq-item"><summary>Can I send or receive real money?</summary><p>No. Send, receive and recurring-payment journeys only change fictional balances and records stored in this browser. No payment network or bank is connected.</p><button class="secondary" data-go="transfer" type="button">View Send Money demo</button></details>
+  <details class="faq-item"><summary>Can I send or receive real money?</summary><p>No. Send, receive and recurring-payment journeys only change fictional balances and records stored in Supabase. No payment network or bank is connected.</p><button class="secondary" data-go="transfer" type="button">View Send Money demo</button></details>
   <details class="faq-item"><summary>Where can I download an annual statement?</summary><p>Open Statements from the main Menu, choose a year and either a month or the full year, then select Download PDF statement. These are synthetic demo records, not official bank statements.</p><button class="secondary" data-go="statements" type="button">Open Statements</button></details>
   <details class="faq-item"><summary>Do statements include all my activity?</summary><p>The monthly or annual statement is generated from the same demo transaction list used by Activity. It shows combined activity across the three demo accounts because this prototype does not reliably associate every historic transaction with an individual account.</p><button class="secondary" data-go="activity" type="button">View Activity</button></details>
   <details class="faq-item"><summary>Can I upload identity documents and become verified?</summary><p>No real document upload or identity verification is connected. The Profile screen stores only a filename and demo status locally. The verification badge remains Not verified until a properly authorised verification service and reviewer exist.</p><button class="secondary" data-go="profile" type="button">Open Profile</button></details>
   <details class="faq-item"><summary>Does UMBRA calculate my tax or submit returns?</summary><p>No. The Tax Centre classifies synthetic incoming transactions for demonstration only. It is not connected to HMRC, does not calculate a final tax liability and cannot file a tax return.</p><button class="secondary" data-go="tax" type="button">Open Tax Centre</button></details>
-  <details class="faq-item"><summary>Where is my demo information stored?</summary><p>Demo balances, transactions and profile metadata are stored in this browser on this device. There is no cloud account sync or production customer database. Avoid entering real personal, banking, tax or identity information.</p><button class="secondary" data-go="settings" type="button">View Settings</button></details>
+  <details class="faq-item"><summary>Where is my demo information stored?</summary><p>Demo balances, transactions and profile metadata sync to Supabase for your account. Avoid entering real personal, banking, tax or identity information.</p><button class="secondary" data-go="settings" type="button">View Settings</button></details>
   <details class="faq-item"><summary>Are cards, direct debits or subscriptions connected?</summary><p>No. Cards are illustrations only. Bills and subscriptions are local trackers that simulate due payments while the demo is open or reopened. No merchant, card scheme or bank is connected.</p><button class="secondary" data-go="cards" type="button">View Cards</button></details>
-  <details class="faq-item"><summary>How do I reset the demo?</summary><p>Open Activity and use Reset demo. This clears demo balances and transaction activity stored for this app in this browser. It does not delete profile and document metadata stored separately in the browser.</p><button class="secondary" data-go="activity" type="button">Open Activity</button></details>
+  <details class="faq-item"><summary>How do I reset the demo?</summary><p>Open Activity and use Reset demo. This clears workspace preferences in Supabase. Account balances and transaction history are preserved.</p><button class="secondary" data-go="activity" type="button">Open Activity</button></details>
 
   <details class="faq-item"><summary>Where can I read customer reviews?</summary><p>No verified customer reviews have been published yet. UMBRA will only publish genuine feedback with the reviewer's permission. No review submission service is connected.</p><button class="secondary" data-go="reviews" type="button">Open Customer Reviews</button></details>
-  <details class="faq-item"><summary>How does UMBRA handle demo data?</summary><p>Demo balances, transactions and profile metadata are stored locally in this browser. There is no production customer database or cloud sync. Do not enter real personal, banking, tax or identity information.</p><button class="secondary" data-go="trust" type="button">Open Trust &amp; Transparency</button></details>
+  <details class="faq-item"><summary>How does UMBRA handle demo data?</summary><p>Demo balances, transactions and profile metadata sync to Supabase for your account. Do not enter real personal, banking, tax or identity information.</p><button class="secondary" data-go="trust" type="button">Open Trust &amp; Transparency</button></details>
   <details class="faq-item"><summary>How can I contact UMBRA support?</summary><p>A live customer-support channel is not connected to this prototype. This Help Centre is informational only; do not submit sensitive information or expect a support case to be created.</p></details>
  </div>
  <div class="tax-note" style="margin-top:18px">This Help Centre describes the current demo only. Live banking, secure document handling, real statements and regulated customer support require approved providers, production systems, security controls and regulatory permissions.</div>
@@ -392,26 +392,62 @@ const initialAccounts=[{id:"current",name:"Current account",number:"•• 4821"
 const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let activeUserId=null;
-function createDefaultState(){return {accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[],paymentRequests:[]};}
+function createDefaultState(){return {accounts:initialAccounts.map(x=>({...x,dbId:null})),transactions:[],journal:[],paymentRequests:[],cardFrozen:false,friends:[],bills:[],subscriptions:[],profileDocuments:[]};}
 function prepareState(candidate){
- let x=candidate;
- if(!x||!Array.isArray(x.accounts)||x.accounts.length!==3||!x.accounts.every((a,i)=>a&&a.id===initialAccounts[i].id&&typeof a.name==="string"&&Number.isFinite(a.balance)&&a.balance>=0)||!Array.isArray(x.transactions)||!x.transactions.every(t=>t&&typeof t.id==="string"&&Number.isFinite(t.amount)&&t.amount>0&&typeof t.date==="string")||!Array.isArray(x.journal)||!x.journal.every(j=>j&&typeof j.txid==="string"&&Number.isFinite(j.amount)&&j.amount>0&&["DEBIT","CREDIT"].includes(j.side)))x=createDefaultState();
- if(!Array.isArray(x.paymentRequests))x.paymentRequests=[];if(typeof x.cardFrozen!=="boolean")x.cardFrozen=false;if(!Array.isArray(x.friends))x.friends=[];if(!Array.isArray(x.bills))x.bills=[];if(!Array.isArray(x.subscriptions))x.subscriptions=[];
- x.bills.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextMonthlyDate(Number(v.day)||1)});
- x.subscriptions.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextCycleDate(v.frequency,new Date())});
- return x;
+ let x=candidate&&typeof candidate==="object"?candidate:{};
+ const state={...createDefaultState(),...x};
+ if(!Array.isArray(state.paymentRequests))state.paymentRequests=[];
+ if(typeof state.cardFrozen!=="boolean")state.cardFrozen=false;
+ for(const key of ["friends","bills","subscriptions","profileDocuments"])if(!Array.isArray(state[key]))state[key]=[];
+ state.accounts=initialAccounts.map(a=>({...a}));
+ state.transactions=Array.isArray(x.transactions)?x.transactions:[];
+ state.journal=Array.isArray(x.journal)?x.journal:[];
+ state.bills.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextMonthlyDate(Number(v.day)||1)});
+ state.subscriptions.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextCycleDate(v.frequency,new Date())});
+ return state;
 }
 let state=prepareState(null);
-function userStorageKey(base,userId=activeUserId){return base+":"+(userId||"anonymous");}
-function loadStateForUser(userId,remoteAccounts){
- activeUserId=userId;let stored=null;try{stored=JSON.parse(localStorage.getItem(userStorageKey("umbraMoneyDemoV1",userId))||"null")}catch(e){}
- state=prepareState(stored);
- if(!stored&&Array.isArray(remoteAccounts)&&remoteAccounts.length===3){
-  const labels={"current account":"Current account","savings account":"Savings pot","everyday pot":"Everyday pot"};
-  state.accounts=remoteAccounts.map((a,i)=>({...initialAccounts[i],name:labels[String(a.account_name||"").toLowerCase()]||initialAccounts[i].name,balance:Number(a.simulated_balance)}));
- }
+function workspacePayload(){const {accounts,transactions,journal,...workspace}=state;workspace.demoCardTransactions=transactions.filter(t=>t.kind==="card");return workspace;}
+function mapRemoteTransaction(row){
+ const incoming=row.transaction_type==="credit";
+ const kind={income:"incoming",transfer:"transfer",friend_transfer:"transfer",purchase:"purchase",bill:"recurring",subscription:"recurring",card_purchase:"card"}[row.operation_type]||"transfer";
+ return {id:row.id,kind,title:row.description,direction:incoming?"in":"out",amount:Number(row.amount),date:new Date(row.created_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),occurredAt:row.created_at,reference:row.reference||"Supabase demo transaction",status:row.status,operationType:row.operation_type,metadata:row.metadata||{},incomeType:row.metadata?.incomeType,taxWithheld:Number(row.metadata?.taxWithheld||0)};
 }
-let storageAvailable=true;function save(){if(!activeUserId)return;try{localStorage.setItem(userStorageKey("umbraMoneyDemoV1"),JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
+function journalFor(rows,accounts){
+ return rows.flatMap(t=>{const a=accounts.find(x=>x.dbId===t.account_id);const amount=Number(t.amount),date=new Date(t.created_at).toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});return t.transaction_type==="credit"?[{txid:t.id,date,account:"External demo clearing",side:"DEBIT",amount},{txid:t.id,date,account:a?.name||"Demo account",side:"CREDIT",amount}]:[{txid:t.id,date,account:a?.name||"Demo account",side:"DEBIT",amount},{txid:t.id,date,account:"Demo payment clearing",side:"CREDIT",amount}]});
+}
+function loadStateForUser(userId,remoteAccounts,remoteTransactions,workspace){
+ activeUserId=userId;state=prepareState(workspace||{});
+ const labels={"current account":"current account","savings account":"savings pot","everyday pot":"everyday pot"};
+ state.accounts=initialAccounts.map((template,i)=>{
+  const row=(remoteAccounts||[]).find(a=>String(a.account_name||"").toLowerCase()===Object.keys(labels).find(k=>labels[k]===template.name.toLowerCase()))||(remoteAccounts||[])[i];
+  return {...template,dbId:row?.id||null,name:row?.account_name||template.name,balance:Number(row?.simulated_balance??template.balance)};
+ });
+ const rows=remoteTransactions||[];
+ state.transactions=[...rows.map(mapRemoteTransaction),...(Array.isArray(state.demoCardTransactions)?state.demoCardTransactions:[])].sort((a,b)=>new Date(b.occurredAt||b.created_at||0)-new Date(a.occurredAt||a.created_at||0));
+ state.journal=journalFor(rows,state.accounts);
+}
+async function save(){
+ if(!activeUserId||!supabaseClient)return false;
+ const {error}=await supabaseClient.from("demo_workspaces").upsert({user_id:activeUserId,state:workspacePayload(),updated_at:new Date().toISOString()},{onConflict:"user_id"});
+ if(error){const m=document.getElementById("requestMessage");if(m)m.textContent="Supabase could not save this workspace: "+error.message;return false}
+ return true;
+}
+function newOperationId(){return crypto.randomUUID()}
+async function applyOperation(account,direction,amount,operationType,description,reference="",metadata={}){
+ if(!account?.dbId)throw new Error("Supabase demo account is unavailable. Refresh and sign in again.");
+ const {data,error}=await supabaseClient.rpc("record_demo_operation",{p_operation_id:newOperationId(),p_account_id:account.dbId,p_direction:direction,p_amount:amount,p_operation_type:operationType,p_description:description,p_reference:reference,p_metadata:metadata});
+ if(error)throw error;
+ const result=typeof data==="string"?JSON.parse(data):data,row=result?.transaction;
+ if(!row)throw new Error("Supabase did not return the recorded demo transaction.");
+ account.balance=Number(result.account_balance);
+ state.transactions=state.transactions.filter(t=>t.id!==row.id);
+ state.transactions.unshift(mapRemoteTransaction(row));
+ state.journal=journalFor(state.transactions.map(t=>({id:t.id,account_id:account.dbId,transaction_type:t.direction==="in"?"credit":"debit",amount:t.amount,created_at:t.occurredAt,operation_type:t.operationType,description:t.title,reference:t.reference,status:t.status,metadata:t.metadata})),state.accounts);
+ render();
+ return result;
+}
+function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
 function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
 function renderAccounts(target){document.getElementById(target).innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+a.number+'</span></div><strong>'+money(a.balance)+'</strong><small>'+a.name+'</small></div></div>').join("")}
 function txHtml(t){return '<div class="tx"><div class="tx-icon">'+(t.kind==="transfer"?"↗":"↻")+'</div><div class="tx-main"><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||"Demo transfer")+'</small></div><div class="amount '+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</div></div>'}
@@ -422,7 +458,22 @@ document.getElementById("receiveTo").innerHTML=state.accounts.map(a=>'<option va
 document.getElementById("requestsList").innerHTML=state.paymentRequests.length?state.paymentRequests.map(r=>'<div class="ledger-row">'+safe(r.reference)+' · '+money(r.amount)+' · '+safe(r.date)+' · DEMO ONLY</div>').join(""):"No demo requests created.";
 }
 function renderActivity(){const q=(document.getElementById("activitySearch")?.value||"").trim().toLowerCase();const rows=state.transactions.filter(t=>!q||[t.title,t.reference,t.id,t.date].join(" ").toLowerCase().includes(q));const el=document.getElementById("allTx");if(el)el.innerHTML=rows.length?rows.map(txHtml).join(""):'<div class="empty">No matching demo activity.</div>';}
-function isoDate(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}function parseDate(s){const a=String(s||"").split("-").map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2],12):new Date(NaN)}function nextCycleDate(freq,from){const d=new Date(from);if(freq==="weekly")d.setDate(d.getDate()+7);else if(freq==="yearly")d.setFullYear(d.getFullYear()+1);else{const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return isoDate(d)}function nextMonthlyDate(day){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),Math.min(day,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()),12);if(d<=n)d.setMonth(d.getMonth()+1);return isoDate(d)}function monthlyCost(x){const n=Number(x.amount)||0;return x.frequency==="weekly"?n*52/12:x.frequency==="yearly"?n/12:n}function processRecurringPayments(){const today=isoDate(new Date());let changed=false;const process=(items,type)=>items.forEach(x=>{if(x.trackingOnly||x.source==="card_auto"||x.active===false||!x.nextPayment||x.nextPayment>today||x.lastProcessed===x.nextPayment)return;const account=state.accounts.find(a=>a.id===x.accountId)||state.accounts[0],due=x.nextPayment,amount=Math.round(Number(x.amount)*100)/100,txid="UMB-"+type.toUpperCase()+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),ok=account.balance>=amount;if(ok){account.balance=Math.round((account.balance-amount)*100)/100;state.journal.push({txid,date,account:account.name,side:"DEBIT",amount},{txid,date,account:type+" clearing",side:"CREDIT",amount})}state.transactions.unshift({id:txid,kind:"recurring",title:(ok?"Recurring "+type+" payment: ":"Failed "+type+" payment: ")+x.name,direction:"out",amount,date,reference:(ok?"Auto-simulated renewal due ":"Insufficient demo balance · due ")+due,status:ok?"paid":"failed"});x.lastProcessed=due;x.lastStatus=ok?"paid":"failed";x.lastPaidDate=ok?today:null;x.nextPayment=nextCycleDate(x.frequency,due<today?new Date():parseDate(due));changed=true});process(state.bills,"bill");process(state.subscriptions,"subscription");if(changed)save();return changed}
+function isoDate(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}function parseDate(s){const a=String(s||"").split("-").map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2],12):new Date(NaN)}function nextCycleDate(freq,from){const d=new Date(from);if(freq==="weekly")d.setDate(d.getDate()+7);else if(freq==="yearly")d.setFullYear(d.getFullYear()+1);else{const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return isoDate(d)}function nextMonthlyDate(day){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),Math.min(day,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()),12);if(d<=n)d.setMonth(d.getMonth()+1);return isoDate(d)}function monthlyCost(x){const n=Number(x.amount)||0;return x.frequency==="weekly"?n*52/12:x.frequency==="yearly"?n/12:n}async function processRecurringPayments(){
+ const today=isoDate(new Date());let changed=false;
+ for(const [items,type] of [[state.bills,"bill"],[state.subscriptions,"subscription"]]){
+  for(const item of items){
+   if(item.trackingOnly||item.source==="card_auto"||item.active===false||!item.nextPayment||item.nextPayment>today||item.lastProcessed===item.nextPayment)continue;
+   const account=state.accounts.find(a=>a.id===item.accountId)||state.accounts[0],due=item.nextPayment,amount=Math.round(Number(item.amount)*100)/100;
+   try{
+    await applyOperation(account,"debit",amount,type,(type==="bill"?"Recurring bill: ":"Recurring subscription: ")+item.name,"Auto-simulated renewal due "+due,{scheduleId:item.id,dueDate:due});
+    item.lastStatus="paid";item.lastPaidDate=today;
+   }catch(error){item.lastStatus="failed";item.lastError=error.message||"Could not record"; }
+   item.lastProcessed=due;item.nextPayment=nextCycleDate(item.frequency,due<today?new Date():parseDate(due));changed=true;
+  }
+ }
+ if(changed)await save();
+ return changed;
+}
 function cardMerchantKey(name){return String(name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
 function detectCardRecurrence(tx){
  const history=state.transactions.filter(t=>t.kind==="card"&&t.merchantKey===tx.merchantKey).sort((a,b)=>new Date(a.occurredAt)-new Date(b.occurredAt));
@@ -506,78 +557,80 @@ e.preventDefault();
 const fromId=document.getElementById("from").value,amount=Math.round(Number(document.getElementById("amount").value)*100)/100,ref=document.getElementById("reference").value.trim(),name=document.getElementById("payeeName").value.trim(),bank=document.getElementById("payeeBank").value.trim(),sortCode=document.getElementById("sortCode").value.replace(/\\D/g,""),accountNumber=document.getElementById("accountNumber").value.replace(/\\D/g,""),msg=document.getElementById("transferMessage"),from=state.accounts.find(x=>x.id===fromId);
 if(!from||!name||sortCode.length!==6||accountNumber.length!==8){msg.className="danger";msg.textContent="Enter the recipient's name, a six-digit UK sort code and an eight-digit account number.";return}
 if(!Number.isFinite(amount)||amount<0.01||amount>100000){msg.className="danger";msg.textContent="Enter an amount between £0.01 and £100,000.";return}
-if(amount>from.balance){msg.className="danger";msg.textContent="Insufficient demo balance in the selected account.";return}
 pendingTransfer={fromId,amount,ref,name,bank,sortCode,accountNumber};
 document.getElementById("reviewSummary").textContent=money(amount)+" to "+name+(bank?" · "+bank:"")+" · Sort code "+sortCode.replace(/(\\d{2})(\\d{2})(\\d{2})/,"$1-$2-$3")+" · Account ending "+accountNumber.slice(-4)+(ref?" · Reference: "+ref:"");
 document.getElementById("transferReview").classList.remove("hidden");
 });
 document.getElementById("cancelTransfer").addEventListener("click",()=>{pendingTransfer=null;document.getElementById("transferReview").classList.add("hidden");document.getElementById("transferMessage").textContent="Payment cancelled. No demo balance changed."});
-document.getElementById("confirmTransfer").addEventListener("click",()=>{
+document.getElementById("confirmTransfer").addEventListener("click",async()=>{
 if(!pendingTransfer)return;
-const p=pendingTransfer,from=state.accounts.find(x=>x.id===p.fromId);
-if(!from||p.amount>from.balance){document.getElementById("transferMessage").className="danger";document.getElementById("transferMessage").textContent="The simulated payment could not be recorded. Check the demo balance.";return}
-const txid="UMB-EXT-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
-from.balance=Math.round((from.balance-p.amount)*100)/100;
-state.transactions.unshift({id:txid,kind:"transfer",title:"To "+p.name,direction:"out",amount:p.amount,date,reference:p.ref||"External bank demo payment",recipientBank:p.bank,recipientSortCodeLast2:p.sortCode.slice(-2),recipientAccountLast4:p.accountNumber.slice(-4)});
-state.journal.push({txid,date,account:from.name,side:"DEBIT",amount:p.amount},{txid,date,account:"External bank demo clearing",side:"CREDIT",amount:p.amount});
-pendingTransfer=null;document.getElementById("transferReview").classList.add("hidden");save();render();
-document.getElementById("transferMessage").className="success";document.getElementById("transferMessage").textContent="Simulated payment recorded to "+p.name+". No money was sent to the recipient's bank.";
-document.getElementById("transferForm").reset();document.getElementById("amount").value="";
+const p=pendingTransfer,from=state.accounts.find(x=>x.id===p.fromId),button=document.getElementById("confirmTransfer"),msg=document.getElementById("transferMessage");
+if(!from){msg.className="danger";msg.textContent="The demo account could not be found. Refresh and try again.";return}
+button.disabled=true;msg.textContent="Recording simulated payment in Supabase…";
+try{
+ await applyOperation(from,"debit",p.amount,"transfer","To "+p.name,p.ref||"External bank demo payment",{recipientBank:p.bank,recipientSortCodeLast2:p.sortCode.slice(-2),recipientAccountLast4:p.accountNumber.slice(-4)});
+ pendingTransfer=null;document.getElementById("transferReview").classList.add("hidden");msg.className="success";msg.textContent="Simulated payment saved to Supabase. No money was sent to the recipient's bank.";document.getElementById("transferForm").reset();
+}catch(error){msg.className="danger";msg.textContent=error.message||"Supabase could not record this simulated payment."}
+finally{button.disabled=false}
 });
-document.getElementById("receiveForm").addEventListener("submit",e=>{
+document.getElementById("receiveForm").addEventListener("submit",async e=>{
 e.preventDefault();
 const account=state.accounts.find(a=>a.id===document.getElementById("receiveTo").value),amount=Math.round(Number(document.getElementById("receiveAmount").value)*100)/100,ref=document.getElementById("receiveReference").value.trim()||"Simulated incoming payment",msg=document.getElementById("receiveMessage");
 if(!account||!Number.isFinite(amount)||amount<=0||amount>100000){msg.className="danger";msg.textContent="Enter a valid amount up to £100,000.";return}
-const txid="UMB-IN-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
-const incomeType=document.getElementById("incomeType").value,taxWithheld=Math.round(Number(document.getElementById("taxWithheld").value||0)*100)/100;if(!Number.isFinite(taxWithheld)||taxWithheld<0||taxWithheld>amount){msg.className="danger";msg.textContent="Tax already deducted must be between £0 and the incoming amount.";return}account.balance=Math.round((account.balance+amount)*100)/100;const incomeLabels={family:"Family / friend transfer",paye:"PAYE salary — tax deducted",salary_unpaid:"Salary — tax not deducted",selling:"Online selling income",creator:"Creator / YouTube income",business:"Business income",interest:"Bank interest",other:"Other incoming payment"};state.transactions.unshift({id:txid,kind:"incoming",title:incomeLabels[incomeType],direction:"in",amount,date,reference:ref,incomeType,taxWithheld});
-state.journal.push({txid,date,account:"External demo clearing",side:"DEBIT",amount},{txid,date,account:account.name,side:"CREDIT",amount});
-save();render();msg.className="success";msg.textContent="✓ Simulated "+money(amount)+" incoming payment added to "+account.name+".";
-document.getElementById("receiveAmount").value="";document.getElementById("receiveReference").value="";document.getElementById("taxWithheld").value="";
+const incomeType=document.getElementById("incomeType").value,taxWithheld=Math.round(Number(document.getElementById("taxWithheld").value||0)*100)/100;if(!Number.isFinite(taxWithheld)||taxWithheld<0||taxWithheld>amount){msg.className="danger";msg.textContent="Tax already deducted must be between £0 and the incoming amount.";return}
+const incomeLabels={family:"Family / friend transfer",paye:"PAYE salary — tax deducted",salary_unpaid:"Salary — tax not deducted",selling:"Online selling income",creator:"Creator / YouTube income",business:"Business income",interest:"Bank interest",other:"Other incoming payment"};
+try{await applyOperation(account,"credit",amount,"income",incomeLabels[incomeType],ref,{incomeType,taxWithheld});msg.className="success";msg.textContent="Simulated "+money(amount)+" incoming payment saved to Supabase for "+account.name+".";document.getElementById("receiveForm").reset();}
+catch(error){msg.className="danger";msg.textContent=error.message||"Supabase could not record this simulated payment."}
 });
-document.getElementById("requestForm").addEventListener("submit",e=>{
+document.getElementById("requestForm").addEventListener("submit",async e=>{
 e.preventDefault();const amount=Math.round(Number(document.getElementById("requestAmount").value)*100)/100,ref=document.getElementById("requestReference").value.trim()||"Demo payment request";
 if(!Number.isFinite(amount)||amount<0.01||amount>100000){document.getElementById("requestMessage").className="danger";document.getElementById("requestMessage").textContent="Enter a valid request amount between £0.01 and £100,000.";return;}
 state.paymentRequests.unshift({id:"REQ-"+Date.now().toString(36).toUpperCase(),amount,reference:ref,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"})});
-save();renderReceive();document.getElementById("requestAmount").value="";document.getElementById("requestReference").value="";document.getElementById("requestMessage").className="success";document.getElementById("requestMessage").textContent="Demo payment request saved in this browser only. No request was sent.";
+const ok=await save();renderReceive();document.getElementById("requestAmount").value="";document.getElementById("requestReference").value="";document.getElementById("requestMessage").className=ok?"success":"danger";document.getElementById("requestMessage").textContent=ok?"Demo request saved to your Supabase workspace. No request was sent.":"Could not save the request to Supabase.";
 });
+
 document.getElementById("receiveAccounts").addEventListener("click",async e=>{
 const btn=e.target.closest(".copy-details");if(!btn)return;
 const i=state.accounts.findIndex(x=>x.id===btn.dataset.account),text="UMBRA FINANCIAL BANKING DEMO — TEST DETAILS ONLY\nAccount holder: UMBRA FINANCIAL BANKING DEMO\nSort code: 00-00-00\nAccount number: "+["00000001","00000002","00000003"][i]+"\nNOT A REAL BANK ACCOUNT — DO NOT SEND MONEY";
 try{await navigator.clipboard.writeText(text);btn.textContent="Copied test details"}catch(err){btn.textContent="Copy unavailable — select details manually"}
 });
 
-document.getElementById("reset").addEventListener("click",()=>{if(!confirm("Reset all demo balances and delete demo activity on this browser?"))return;state={accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[],paymentRequests:[],cardFrozen:false,friends:[],bills:[],subscriptions:[]};save();render()});
-document.getElementById("freezeCard").addEventListener("click",()=>{state.cardFrozen=!state.cardFrozen;save();document.getElementById("cardStatus").textContent=state.cardFrozen?"Frozen — demo only":"Not active — demo only";document.getElementById("freezeCard").textContent=state.cardFrozen?"Unfreeze demo card":"Freeze demo card";document.getElementById("cardMessage").textContent=state.cardFrozen?"Demo card frozen. This only changes the illustration state.":"Demo card unfrozen. It remains inactive and cannot make payments.";});
+document.getElementById("reset").addEventListener("click",async()=>{if(!confirm("Clear saved demo requests, recipients, schedules and card display settings from your Supabase workspace? Account balances and transaction history will remain unchanged."))return;const keep={accounts:state.accounts,transactions:state.transactions,journal:state.journal};state={...createDefaultState(),...keep};const ok=await save();render();document.getElementById("requestMessage").textContent=ok?"Demo workspace preferences cleared in Supabase. Account balances and history were preserved.":"Could not clear workspace settings in Supabase.";});
+document.getElementById("freezeCard").addEventListener("click",async()=>{state.cardFrozen=!state.cardFrozen;const ok=await save();document.getElementById("cardStatus").textContent=state.cardFrozen?"Frozen — demo only":"Not active — demo only";document.getElementById("freezeCard").textContent=state.cardFrozen?"Unfreeze demo card":"Freeze demo card";document.getElementById("cardMessage").textContent=ok?(state.cardFrozen?"Demo card preference saved in Supabase. It cannot make payments.":"Demo card preference saved in Supabase. It remains inactive and cannot make payments."):"Could not save card preference to Supabase.";});
 document.getElementById("activitySearch").addEventListener("input",renderActivity);
 document.getElementById("statementYear").addEventListener("change",renderStatements);
 document.getElementById("statementMonth").addEventListener("change",renderStatements);
 document.getElementById("downloadStatementPdf").addEventListener("click",downloadStatement);
 document.getElementById("faqSearch").addEventListener("input",e=>{const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#faqList details").forEach(d=>d.hidden=!d.textContent.toLowerCase().includes(q))});
-
-document.getElementById("friendForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("friendName").value.trim(),reference=document.getElementById("friendReference").value.trim();if(!name)return;state.friends.unshift({id:"FR-"+Date.now(),name,reference});save();renderExtras();e.target.reset();document.getElementById("friendMessage").textContent="Shortcut saved in this browser. No payment was sent.";});
-document.getElementById("friendSendForm").addEventListener("submit",e=>{e.preventDefault();const idx=Number(document.getElementById("friendSendTo").value),person=state.friends[idx],account=state.accounts.find(a=>a.id===document.getElementById("friendSendFrom").value),amount=Math.round(Number(document.getElementById("friendSendAmount").value)*100)/100,reference=document.getElementById("friendSendRef").value.trim()||"Friend / family demo transfer",msg=document.getElementById("friendSendMessage");if(!person||!account||!Number.isFinite(amount)||amount<0.01||amount>100000){msg.textContent="Save a recipient and enter a valid amount.";return}if(amount>account.balance){msg.textContent="Insufficient demo balance.";return}if(!confirm("Simulate "+money(amount)+" to "+person.name+"? No real payment will be sent."))return;const txid="UMB-FAM-"+Date.now(),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});account.balance=Math.round((account.balance-amount)*100)/100;state.transactions.unshift({id:txid,kind:"transfer",title:"To "+person.name,direction:"out",amount,date,reference});state.journal.push({txid,date,account:account.name,side:"DEBIT",amount},{txid,date,account:"External demo clearing",side:"CREDIT",amount});save();render();msg.className="success";msg.textContent="Simulated payment recorded. No real money was sent.";document.getElementById("friendSendAmount").value="";});
+document.getElementById("friendForm").addEventListener("submit",async e=>{e.preventDefault();const name=document.getElementById("friendName").value.trim(),reference=document.getElementById("friendReference").value.trim();if(!name)return;state.friends.unshift({id:"FR-"+crypto.randomUUID(),name,reference});const ok=await save();renderExtras();e.target.reset();document.getElementById("friendMessage").textContent=ok?"Recipient shortcut saved to Supabase. No payment was sent.":"Could not save recipient shortcut to Supabase.";});
+document.getElementById("friendSendForm").addEventListener("submit",async e=>{e.preventDefault();const idx=Number(document.getElementById("friendSendTo").value),person=state.friends[idx],account=state.accounts.find(a=>a.id===document.getElementById("friendSendFrom").value),amount=Math.round(Number(document.getElementById("friendSendAmount").value)*100)/100,reference=document.getElementById("friendSendRef").value.trim()||"Friend / family demo transfer",msg=document.getElementById("friendSendMessage");if(!person||!account||!Number.isFinite(amount)||amount<0.01||amount>100000){msg.textContent="Save a recipient and enter a valid amount.";return}if(!confirm("Simulate "+money(amount)+" to "+person.name+"? No real payment will be sent."))return;try{await applyOperation(account,"debit",amount,"friend_transfer","To "+person.name,reference,{recipientId:person.id});msg.className="success";msg.textContent="Simulated payment saved to Supabase. No real money was sent.";document.getElementById("friendSendAmount").value="";}catch(error){msg.className="danger";msg.textContent=error.message||"Supabase could not record the simulated payment."}});
 document.addEventListener("click",e=>{const use=e.target.closest("[data-select-friend]");if(use){document.getElementById("friendSendTo").value=use.dataset.selectFriend;document.getElementById("friendSendAmount").focus()}});
-document.getElementById("billForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("billName").value.trim(),amount=Math.round(Number(document.getElementById("billAmount").value)*100)/100,frequency=document.getElementById("billFrequency").value,nextPayment=document.getElementById("billNextDate").value,accountId=document.getElementById("billAccount").value;if(!name||!Number.isFinite(amount)||amount<=0||amount>100000||!nextPayment||!state.accounts.some(a=>a.id===accountId)){document.getElementById("billMessage").textContent="Enter a valid bill, amount, date and demo account.";return;}state.bills.unshift({id:"BL-"+Date.now(),name,amount,frequency,nextPayment,accountId,active:true,lastProcessed:null});save();renderExtras();e.target.reset();document.getElementById("billMessage").className="success";document.getElementById("billMessage").textContent="Recurring bill saved. UMBRA will simulate each due payment while this demo is open or reopened. No real payment is set up.";});
-document.getElementById("subscriptionForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("subscriptionName").value.trim(),amount=Math.round(Number(document.getElementById("subscriptionAmount").value)*100)/100,frequency=document.getElementById("subscriptionFrequency").value,nextPayment=document.getElementById("subscriptionNextDate").value,accountId=document.getElementById("subscriptionAccount").value;if(!name||!Number.isFinite(amount)||amount<=0||amount>100000||!nextPayment||!state.accounts.some(a=>a.id===accountId)){document.getElementById("subscriptionMessage").textContent="Enter a valid subscription, date and demo account.";return;}state.subscriptions.unshift({id:"SUB-"+Date.now(),name,amount,frequency,nextPayment,accountId,active:true,lastProcessed:null,source:"manual"});save();renderExtras();e.target.reset();document.getElementById("subscriptionMessage").className="success";document.getElementById("subscriptionMessage").textContent="Subscription saved with its next payment date.";});
+document.getElementById("billForm").addEventListener("submit",async e=>{e.preventDefault();const name=document.getElementById("billName").value.trim(),amount=Math.round(Number(document.getElementById("billAmount").value)*100)/100,frequency=document.getElementById("billFrequency").value,nextPayment=document.getElementById("billNextDate").value,accountId=document.getElementById("billAccount").value;if(!name||!Number.isFinite(amount)||amount<=0||amount>100000||!nextPayment||!state.accounts.some(a=>a.id===accountId)){document.getElementById("billMessage").textContent="Enter a valid bill, amount, date and demo account.";return;}state.bills.unshift({id:"BL-"+crypto.randomUUID(),name,amount,frequency,nextPayment,accountId,active:true,lastProcessed:null});const ok=await save();renderExtras();e.target.reset();document.getElementById("billMessage").className=ok?"success":"danger";document.getElementById("billMessage").textContent=ok?"Recurring bill saved to Supabase. Due payments will be recorded there as simulated transactions.":"Could not save bill to Supabase.";});
+document.getElementById("subscriptionForm").addEventListener("submit",async e=>{e.preventDefault();const name=document.getElementById("subscriptionName").value.trim(),amount=Math.round(Number(document.getElementById("subscriptionAmount").value)*100)/100,frequency=document.getElementById("subscriptionFrequency").value,nextPayment=document.getElementById("subscriptionNextDate").value,accountId=document.getElementById("subscriptionAccount").value;if(!name||!Number.isFinite(amount)||amount<=0||amount>100000||!nextPayment||!state.accounts.some(a=>a.id===accountId)){document.getElementById("subscriptionMessage").textContent="Enter a valid subscription, date and demo account.";return;}state.subscriptions.unshift({id:"SUB-"+crypto.randomUUID(),name,amount,frequency,nextPayment,accountId,active:true,lastProcessed:null,source:"manual"});const ok=await save();renderExtras();e.target.reset();document.getElementById("subscriptionMessage").className=ok?"success":"danger";document.getElementById("subscriptionMessage").textContent=ok?"Subscription saved to Supabase.":"Could not save subscription to Supabase.";});
 document.getElementById("purchaseRecurring").addEventListener("change",e=>document.getElementById("purchaseSchedule").classList.toggle("hidden",!e.target.checked));
-document.getElementById("purchaseForm").addEventListener("submit",e=>{e.preventDefault();const name=document.getElementById("purchaseName").value.trim(),amount=Math.round(Number(document.getElementById("purchaseAmount").value)*100)/100,account=state.accounts.find(a=>a.id===document.getElementById("purchaseAccount").value),recurring=document.getElementById("purchaseRecurring").checked,frequency=document.getElementById("purchaseFrequency").value,nextPayment=document.getElementById("purchaseNextDate").value||nextCycleDate(frequency,new Date()),msg=document.getElementById("purchaseMessage");if(!name||!account||!Number.isFinite(amount)||amount<=0||amount>100000){msg.className="danger";msg.textContent="Enter a valid merchant, amount and demo account.";return}if(amount>account.balance){msg.className="danger";msg.textContent="Insufficient demo balance for this purchase.";return}const txid="UMB-PUR-"+Date.now(),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});account.balance=Math.round((account.balance-amount)*100)/100;state.transactions.unshift({id:txid,kind:"purchase",title:"Purchase: "+name,direction:"out",amount,date,reference:"Simulated purchase"});state.journal.push({txid,date,account:account.name,side:"DEBIT",amount},{txid,date,account:"Demo purchase clearing",side:"CREDIT",amount});if(recurring){state.subscriptions.unshift({id:"SUB-"+Date.now(),name,amount,frequency,nextPayment,accountId:account.id,active:true,lastProcessed:null,source:"purchase"});msg.className="success";msg.textContent="Purchase recorded and subscription automatically added. Next payment: "+nextPayment+"."; }else{msg.className="success";msg.textContent="Demo purchase recorded. It was not saved as a recurring subscription."}save();render();document.getElementById("purchaseForm").reset();document.getElementById("purchaseSchedule").classList.add("hidden");});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-toggle-bill],[data-stop-bill],[data-toggle-sub],[data-stop-sub],[data-remove-bill],[data-remove-sub]");if(!b)return;const idx=Number(b.dataset.toggleBill??b.dataset.stopBill??b.dataset.toggleSub??b.dataset.stopSub??b.dataset.removeBill??b.dataset.removeSub),isBill=b.hasAttribute("data-toggle-bill")||b.hasAttribute("data-stop-bill")||b.hasAttribute("data-remove-bill"),items=isBill?state.bills:state.subscriptions,item=items[idx];if(!item)return;if(b.hasAttribute("data-remove-bill")||b.hasAttribute("data-remove-sub"))items.splice(idx,1);else if(b.hasAttribute("data-stop-bill")||b.hasAttribute("data-stop-sub")){item.active=false;item.stopped=true}else if(!item.stopped)item.active=item.active===false?true:false;save();renderExtras();});
+document.getElementById("purchaseForm").addEventListener("submit",async e=>{e.preventDefault();const name=document.getElementById("purchaseName").value.trim(),amount=Math.round(Number(document.getElementById("purchaseAmount").value)*100)/100,account=state.accounts.find(a=>a.id===document.getElementById("purchaseAccount").value),recurring=document.getElementById("purchaseRecurring").checked,frequency=document.getElementById("purchaseFrequency").value,nextPayment=document.getElementById("purchaseNextDate").value||nextCycleDate(frequency,new Date()),msg=document.getElementById("purchaseMessage");if(!name||!account||!Number.isFinite(amount)||amount<=0||amount>100000){msg.className="danger";msg.textContent="Enter a valid merchant, amount and demo account.";return}try{await applyOperation(account,"debit",amount,"purchase","Purchase: "+name,"Simulated purchase",{merchant:name});if(recurring){state.subscriptions.unshift({id:"SUB-"+crypto.randomUUID(),name,amount,frequency,nextPayment,accountId:account.id,active:true,lastProcessed:null,source:"purchase"});await save();msg.className="success";msg.textContent="Purchase saved to Supabase and subscription added. Next payment: "+nextPayment+".";}else{msg.className="success";msg.textContent="Demo purchase saved to Supabase. It was not added as a recurring subscription."}render();document.getElementById("purchaseForm").reset();document.getElementById("purchaseSchedule").classList.add("hidden");}catch(error){msg.className="danger";msg.textContent=error.message||"Supabase could not record the demo purchase."}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-toggle-bill],[data-stop-bill],[data-toggle-sub],[data-stop-sub],[data-remove-bill],[data-remove-sub]");if(!b)return;const idx=Number(b.dataset.toggleBill??b.dataset.stopBill??b.dataset.toggleSub??b.dataset.stopSub??b.dataset.removeBill??b.dataset.removeSub),isBill=b.hasAttribute("data-toggle-bill")||b.hasAttribute("data-stop-bill")||b.hasAttribute("data-remove-bill"),items=isBill?state.bills:state.subscriptions,item=items[idx];if(!item)return;if(b.hasAttribute("data-remove-bill")||b.hasAttribute("data-remove-sub"))items.splice(idx,1);else if(b.hasAttribute("data-stop-bill")||b.hasAttribute("data-stop-sub")){item.active=false;item.stopped=true}else if(!item.stopped)item.active=item.active===false?true:false;await save();renderExtras();});
 document.getElementById("taxCountry").addEventListener("change",renderTax);document.getElementById("taxYear").addEventListener("change",renderTax);
 
 
 /* Demo-only access flow. No credentials, identity details or tax numbers are stored. */
 
-const demoProfileKey="umbraDemoProfileV1";
-const demoDocumentsKey="umbraDemoDocumentsV1";
+let profileRow=null;
 let profileDetails={name:"",email:"",type:"personal",country:"United Kingdom",businessName:"",dob:"",address:""};
 let profileDocuments=[];
-function loadProfileForUser(user){
- let saved={};try{saved=JSON.parse(localStorage.getItem(userStorageKey(demoProfileKey,user.id))||"{}")||{}}catch(e){}
+function loadProfileForUser(user,profile){
+ profileRow=profile||{};
  const meta=user.user_metadata||{};
- profileDetails={name:saved.name||meta.full_name||"",email:user.email||saved.email||"",type:meta.account_type||saved.type||"personal",country:saved.country||"United Kingdom",businessName:meta.business_name||saved.businessName||"",dob:"",address:""};
- profileDocuments=[];try{const docs=JSON.parse(localStorage.getItem(userStorageKey(demoDocumentsKey,user.id))||"[]");if(Array.isArray(docs))profileDocuments=docs}catch(e){}
+ profileDetails={name:profileRow.full_name||meta.full_name||"",email:user.email||profileRow.email||"",type:profileRow.customer_type||meta.account_type||"personal",country:profileRow.country||"United Kingdom",businessName:profileRow.business_name||meta.business_name||"",dob:profileRow.date_of_birth||"",address:profileRow.address||""};
+ profileDocuments=state.profileDocuments;
 }
-function saveProfileDetails(){if(!activeUserId)return false;try{localStorage.setItem(userStorageKey(demoProfileKey),JSON.stringify(profileDetails));return true}catch(e){return false}}
+async function saveProfileDetails(){
+ if(!activeUserId)return false;
+ const {error}=await supabaseClient.from("profiles").update({full_name:profileDetails.name,email:profileDetails.email,customer_type:profileDetails.type,business_name:profileDetails.businessName,country:profileDetails.country,date_of_birth:profileDetails.dob||null,address:profileDetails.address}).eq("id",activeUserId);
+ if(error)return false;
+ profileRow={...profileRow,...profileDetails,customer_type:profileDetails.type,business_name:profileDetails.businessName,date_of_birth:profileDetails.dob||null};
+ return true;
+}
 function renderProfile(){
  const fields={profileName:profileDetails.name,profileEmail:profileDetails.email,profileType:profileDetails.type,profileCountry:profileDetails.country,profileBusinessName:profileDetails.businessName,profileDob:profileDetails.dob,profileAddress:profileDetails.address};
  Object.entries(fields).forEach(([id,value])=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=value||""});
@@ -587,23 +640,31 @@ function renderProfile(){
  document.getElementById("profileDocuments").innerHTML=profileDocuments.length?profileDocuments.map((d,i)=>'<div class="settings-row"><div><b>'+safe(d.type)+'</b><div class="sub">'+safe(d.name)+' · Added '+safe(d.date)+'</div><div class="sub">Status: <strong>'+safe(d.status)+'</strong></div></div><span class="pill">Demo only</span></div>').join(""):'<div class="empty">No documents added yet.</div>';
 }
 document.getElementById("profileType").addEventListener("change",e=>{profileDetails.type=e.target.value;document.getElementById("profileBusinessWrap").classList.toggle("hidden",profileDetails.type!=="business")});
-document.getElementById("profileForm").addEventListener("submit",e=>{
+document.getElementById("profileForm").addEventListener("submit",async e=>{
  e.preventDefault();
+ const previousEmail=profileDetails.email;
  profileDetails={name:document.getElementById("profileName").value.trim(),email:document.getElementById("profileEmail").value.trim(),type:document.getElementById("profileType").value,country:document.getElementById("profileCountry").value.trim(),businessName:document.getElementById("profileBusinessName").value.trim(),dob:document.getElementById("profileDob").value,address:document.getElementById("profileAddress").value.trim()};
- const ok=saveProfileDetails();document.getElementById("profileSaveMessage").textContent=ok?"Profile changes saved in this browser only.":"Could not save changes in browser storage.";
+ if(profileDetails.email!==previousEmail){
+  const {error}=await supabaseClient.auth.updateUser({email:profileDetails.email});
+  if(error){document.getElementById("profileSaveMessage").textContent=error.message;return}
+  document.getElementById("profileSaveMessage").textContent="Email change requested through Supabase Auth. Confirm the email before it takes effect.";
+  profileDetails.email=previousEmail;
+ }
+ const ok=await saveProfileDetails();document.getElementById("profileSaveMessage").textContent=ok?document.getElementById("profileSaveMessage").textContent||"Profile saved to Supabase.":"Could not save profile changes to Supabase.";
+ if(ok&&profileDetails.email===previousEmail)document.getElementById("profileSaveMessage").textContent="Profile saved to Supabase.";
  renderProfile();
 });
-document.getElementById("documentForm").addEventListener("submit",e=>{
+document.getElementById("documentForm").addEventListener("submit",async e=>{
  e.preventDefault();
  const input=document.getElementById("documentFile"),file=input.files&&input.files[0];
  if(!file)return;
  if(file.size>10*1024*1024){document.getElementById("documentMessage").textContent="Choose a file smaller than 10 MB for this demo.";return;}
- profileDocuments.unshift({id:"DOC-"+Date.now(),type:document.getElementById("documentType").value,name:file.name,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),status:"Selected locally · Not submitted",size:file.size});
- try{localStorage.setItem(userStorageKey(demoDocumentsKey),JSON.stringify(profileDocuments));document.getElementById("documentMessage").textContent="Document added to this browser's demo list. No file was uploaded to UMBRA or sent for review.";}
- catch(err){profileDocuments.shift();document.getElementById("documentMessage").textContent="Could not save document details in browser storage.";}
+ profileDocuments.unshift({id:"DOC-"+crypto.randomUUID(),type:document.getElementById("documentType").value,name:file.name,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),status:"Selected locally · Not submitted",size:file.size});
+ state.profileDocuments=profileDocuments;
+ const ok=await save();
+ document.getElementById("documentMessage").textContent=ok?"Document metadata saved to your Supabase workspace. The file itself was not uploaded or submitted.":"Could not save document metadata to Supabase.";
  input.value="";renderProfile();
 });
-
 function setAuthMode(mode){
  const login=mode==="login";
  document.querySelector(".auth-tabs").classList.remove("hidden");
@@ -686,28 +747,42 @@ document.getElementById("updatePasswordForm").addEventListener("submit",async e=
 });
 supabaseClient?.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")showRecoveryMode();});
 document.getElementById("customerType").addEventListener("change",e=>{const business=e.target.value==="business";document.getElementById("authGate").classList.toggle("business-mode",business);document.getElementById("authGate").classList.toggle("personal-mode",!business)});
+let refreshInFlight=false;
+async function refreshSupabaseWorkspace(){
+ if(!activeUserId||refreshInFlight)return false;refreshInFlight=true;
+ try{
+  const accountResult=await supabaseClient.from("demo_accounts").select("id,account_name,currency,simulated_balance,created_at").eq("user_id",activeUserId).order("created_at");
+  if(accountResult.error)throw accountResult.error;
+  const ids=(accountResult.data||[]).map(a=>a.id);
+  const [txResult,workspaceResult]=await Promise.all([
+   ids.length?supabaseClient.from("demo_transactions").select("id,account_id,transaction_type,operation_type,description,amount,status,reference,metadata,created_at").in("account_id",ids).order("created_at",{ascending:false}).limit(5000):Promise.resolve({data:[],error:null}),
+   supabaseClient.from("demo_workspaces").select("state").eq("user_id",activeUserId).maybeSingle()
+  ]);
+  if(txResult.error)throw txResult.error;if(workspaceResult.error)throw workspaceResult.error;
+  const {data:authData}=await supabaseClient.auth.getUser();
+  if(!authData.user||authData.user.id!==activeUserId)return false;
+  const {data:profile,error:profileError}=await supabaseClient.from("profiles").select("id,full_name,email,customer_type,business_name,country,date_of_birth,address").eq("id",activeUserId).maybeSingle();
+  if(profileError)throw profileError;
+  loadStateForUser(activeUserId,accountResult.data||[],txResult.data||[],workspaceResult.data?.state||{});
+  loadProfileForUser(authData.user,profile);
+  renderProfile();render();
+  return true;
+ }catch(error){
+  const status=document.getElementById("workspaceStatus");status.textContent="Supabase refresh failed: "+(error.message||"Please check your connection.");status.style.display="block";return false;
+ }finally{refreshInFlight=false}
+}
 async function activateSupabaseUser(user){
  if(activeUserId===user.id&&document.body.classList.contains("session-active"))return;
- showAuthMessage("Login accepted. Loading your demo workspace…");
- let accountResult={data:[],error:null},profileResult={data:null,error:null};
- try{
-  [accountResult,profileResult]=await Promise.all([
-   supabaseClient.from("demo_accounts").select("id,account_name,currency,simulated_balance").eq("user_id",user.id).order("created_at"),
-   supabaseClient.from("profiles").select("id,full_name,email").eq("id",user.id).maybeSingle()
-  ]);
- }catch(error){accountResult={data:[],error};}
- loadStateForUser(user.id,accountResult.error?[]:(accountResult.data||[]));loadProfileForUser(user);
- if(profileResult.data&&profileResult.data.full_name&&!profileDetails.name)profileDetails.name=profileResult.data.full_name;
- if(profileResult.data&&profileResult.data.email)profileDetails.email=profileResult.data.email;
- saveProfileDetails();document.body.classList.add("session-active");
+ activeUserId=user.id;showAuthMessage("Loading your Supabase demo workspace…");
+ const ok=await refreshSupabaseWorkspace();
+ if(!ok){showAuthMessage("Could not load your Supabase workspace. "+(document.getElementById("workspaceStatus").textContent||"Check the connection and try again."));return}
+ document.body.classList.add("session-active");
  const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
  document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
  const cardName=document.querySelector(".card-foot span");if(cardName)cardName.textContent=safe((profileDetails.businessName||name).toUpperCase().slice(0,22));
  renderProfile();render();
- const status=document.getElementById("workspaceStatus");
- if(accountResult.error){status.textContent="You are signed in. Demo account records could not be loaded, so temporary sample balances are shown. Details: "+accountResult.error.message;status.style.display="block";}
- else{status.textContent="";status.style.display="none";}
- showAuthMessage("");
+ const status=document.getElementById("workspaceStatus");status.textContent="";status.style.display="none";showAuthMessage("");
+ await processRecurringPayments();render();
 }
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPass").value;if(!email||!password)return;
@@ -748,10 +823,11 @@ document.getElementById("signOut").addEventListener("click",async()=>{
  try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;}catch(error){showAuthMessage(error.message||"Could not sign out.");return}
  activeUserId=null;document.body.classList.remove("session-active");setAuthMode("login");document.getElementById("loginPass").value="";state=prepareState(null);render();
 });
-(async()=>{try{if(!supabaseClient)throw new Error("Supabase library did not load.");const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session&&data.session.user)await activateSupabaseUser(data.session.user);}catch(error){showAuthMessage("Authentication connection unavailable: "+(error.message||"Please refresh and try again."));}})();
-
-render();processRecurringPayments();render();window.addEventListener("focus",()=>{if(processRecurringPayments())render()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&processRecurringPayments())render()});setInterval(()=>{if(processRecurringPayments())render()},60000);
+(async()=>{try{if(!supabaseClient)throw new Error("Supabase library did not load.");const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session&&data.session.user)await activateSupabaseUser(data.session.user);}catch(error){showAuthMessage("Supabase connection unavailable: "+(error.message||"Please refresh and try again."));}})();
+render();
+window.addEventListener("focus",()=>{if(activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments())});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments())});
+setInterval(()=>{if(activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments())},60000);
 document.getElementById("billNextDate").value=isoDate(new Date());document.getElementById("purchaseNextDate").value=nextCycleDate("monthly",new Date());document.getElementById("subscriptionNextDate").value=nextCycleDate("monthly",new Date());
-if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
-</script>
+if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));</script>
 </body></html>
