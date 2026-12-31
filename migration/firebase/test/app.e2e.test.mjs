@@ -75,7 +75,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#receiveAmount").fill("12.34");
   await page.locator("#receiveReference").fill("Emulator synthetic credit");
   await page.locator('#receiveForm button[type="submit"]').click();
-  await page.getByText(/saved to Firebase/i).waitFor({ timeout: 20000 });
+  await page.locator("#receiveMessage").getByText(/saved to Firebase/i).waitFor({ timeout: 20000 });
   records = await page.evaluate(async () => {
     const uid = window.umbraFirebase.auth.currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
     const account = await ref.get(), transactions = await ref.collection("transactions").get();
@@ -88,7 +88,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#purchaseName").fill("Demo purchase");
   await page.locator("#purchaseAmount").fill("3.25");
   await page.locator('#purchaseForm button[type="submit"]').click();
-  await page.getByText(/saved to Firebase/i).waitFor({ timeout: 20000 });
+  await page.locator("#purchaseMessage").getByText(/saved to Firebase/i).waitFor({ timeout: 20000 });
   await page.reload();
   await page.locator("body.session-active").waitFor({ timeout: 20000 });
   records = await page.evaluate(async () => {
