@@ -84,7 +84,8 @@ test("browser registration, verification gate, Firebase records, activities, ref
   assert.equal(records.balance_minor, 246309);
   assert.equal(records.transactions, 1);
 
-  await page.locator('[data-go="subscriptions"]:visible').first().click();
+  await page.locator('.bottom [data-go="menu"]').click();
+  await page.locator('#menu [data-go="subscriptions"]').click();
   await page.locator("#purchaseName").fill("Demo purchase");
   await page.locator("#purchaseAmount").fill("3.25");
   await page.locator('#purchaseForm button[type="submit"]').click();
@@ -99,7 +100,8 @@ test("browser registration, verification gate, Firebase records, activities, ref
   assert.equal(records.balance_minor, 245984);
   assert.equal(records.transactions, 2);
 
-  await page.locator('[data-go="bills"]:visible').first().click();
+  await page.locator('.bottom [data-go="menu"]').click();
+  await page.locator('#menu [data-go="bills"]').click();
   await page.locator("#billName").fill("Demo bill");
   await page.locator("#billAmount").fill("4.50");
   await page.locator("#billNextDate").fill("2099-01-01");
@@ -112,7 +114,8 @@ test("browser registration, verification gate, Firebase records, activities, ref
   });
   assert.equal(workspaceSaved, true);
 
-  await page.locator('[data-go="transfer"]:visible').first().click();
+  await page.locator('.bottom [data-go="menu"]').click();
+  await page.locator('#menu [data-go="transfer"]').click();
   await page.locator("#from").selectOption("current");
   await page.locator("#amount").fill("1.00");
   await page.locator("#payeeName").fill("Demo Recipient");
@@ -130,7 +133,8 @@ test("browser registration, verification gate, Firebase records, activities, ref
   assert.equal(records.balance_minor, 245884);
   assert.equal(records.transactions, 3);
 
-  await page.locator('[data-go="profile"]:visible').first().click();
+  await page.locator('.bottom [data-go="menu"]').click();
+  await page.locator('#menu [data-go="profile"]').click();
   await page.locator("#profileName").fill("Updated Emulator Customer");
   await page.locator('#profileForm button[type="submit"]').click();
   await page.getByText(/profile details were saved to Firebase/i).waitFor({ timeout: 20000 });
