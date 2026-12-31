@@ -62,9 +62,9 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#loginPass").fill(password);
   await page.locator('#loginForm button[type="submit"]').click();
   try{await page.locator("body.session-active").waitFor({ timeout: 20000 });}
-  catch(error){const state=await page.evaluate(()=>({message:document.querySelector("#authMessage")?.textContent,status:document.querySelector("#workspaceStatus")?.textContent,user:window.umbraFirebase.auth().currentUser?{emailVerified:window.umbraFirebase.auth().currentUser.emailVerified,email:window.umbraFirebase.auth().currentUser.email}:null}));throw new Error("Firebase login did not open the workspace: "+JSON.stringify(state)+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));}
+  catch(error){const state=await page.evaluate(()=>({message:document.querySelector("#authMessage")?.textContent,status:document.querySelector("#workspaceStatus")?.textContent,user:window.umbraFirebase.auth.currentUser?{emailVerified:window.umbraFirebase.auth.currentUser.emailVerified,email:window.umbraFirebase.auth.currentUser.email}:null}));throw new Error("Firebase login did not open the workspace: "+JSON.stringify(state)+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));}
   let records = await page.evaluate(async () => {
-    const uid = window.umbraFirebase.auth().currentUser.uid, customer = window.umbraFirebase.db.collection("customers").doc(uid);
+    const uid = window.umbraFirebase.auth.currentUser.uid, customer = window.umbraFirebase.db.collection("customers").doc(uid);
     const [profile, accounts] = await Promise.all([customer.get(), customer.collection("accounts").get()]);
     return { uid, profile: profile.data(), accounts: accounts.docs.map(doc => ({ id: doc.id, balance_minor: doc.data().balance_minor })) };
   });
@@ -77,7 +77,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator('#receiveForm button[type="submit"]').click();
   await page.getByText(/saved to Firebase/i).waitFor({ timeout: 20000 });
   records = await page.evaluate(async () => {
-    const uid = window.umbraFirebase.auth().currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
+    const uid = window.umbraFirebase.auth.currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
     const account = await ref.get(), transactions = await ref.collection("transactions").get();
     return { balance_minor: account.data().balance_minor, transactions: transactions.size };
   });
@@ -92,7 +92,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.reload();
   await page.locator("body.session-active").waitFor({ timeout: 20000 });
   records = await page.evaluate(async () => {
-    const uid = window.umbraFirebase.auth().currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
+    const uid = window.umbraFirebase.auth.currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
     const account = await ref.get(), transactions = await ref.collection("transactions").get();
     return { balance_minor: account.data().balance_minor, transactions: transactions.size };
   });
@@ -106,7 +106,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator('#billForm button[type="submit"]').click();
   await page.getByText(/Recurring bill saved/i).waitFor({ timeout: 10000 });
   const workspaceSaved = await page.evaluate(async () => {
-    const uid = window.umbraFirebase.auth().currentUser.uid;
+    const uid = window.umbraFirebase.auth.currentUser.uid;
     const snap = await window.umbraFirebase.db.collection("customers").doc(uid).collection("workspace").doc("state").get();
     return snap.exists && snap.data().bills?.some(bill => bill.name === "Demo bill");
   });
@@ -123,7 +123,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#confirmTransfer").click();
   await page.getByText(/No money was sent to the recipient/i).waitFor({ timeout: 20000 });
   records = await page.evaluate(async () => {
-    const uid = window.umbraFirebase.auth().currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
+    const uid = window.umbraFirebase.auth.currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
     const account = await ref.get(), transactions = await ref.collection("transactions").get();
     return { balance_minor: account.data().balance_minor, transactions: transactions.size };
   });
@@ -135,7 +135,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator('#profileForm button[type="submit"]').click();
   await page.getByText(/profile details were saved to Firebase/i).waitFor({ timeout: 20000 });
   assert.equal(await page.evaluate(async () => {
-    const uid=window.umbraFirebase.auth().currentUser.uid;
+    const uid=window.umbraFirebase.auth.currentUser.uid;
     return (await window.umbraFirebase.db.collection("customers").doc(uid).get()).data().full_name;
   }), "Updated Emulator Customer");
 
@@ -149,7 +149,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   const mobileCheck = await mobilePage.evaluate(() => ({ viewport: innerWidth, pageWidth: document.documentElement.scrollWidth }));
   assert.ok(mobileCheck.pageWidth <= mobileCheck.viewport + 2, `mobile layout overflows: ${JSON.stringify(mobileCheck)}`);
   assert.equal(await mobilePage.evaluate(async () => {
-    const uid = window.umbraFirebase.auth().currentUser.uid;
+    const uid = window.umbraFirebase.auth.currentUser.uid;
     return (await window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current").get()).data().balance_minor;
   }), 245884);
   await mobilePage.locator("#signOut").click();
