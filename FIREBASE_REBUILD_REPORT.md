@@ -31,7 +31,7 @@ The browser configuration targets Firebase project `umbra-financial-banking` and
 | Firestore rules deployment | Rules prepared | Rules suite; current CI run | No | No |
 | GitHub Pages publication | Prepared on migration branch | Not applicable | No | No |
 
-The latest CI run is [run 52961560777](https://github.com/Umbra-Holdings/umbra-holdings.github.io/actions/runs/52961560777) for commit `36709e02d0c2b0363395953ab962fde04a2a0940`. A second run, [run 52961560777](https://github.com/Umbra-Holdings/umbra-holdings.github.io/actions/runs/52961560777), contains the rules change at the branch tip `ac8d3053fddf2d5d0e7a93f98265ba19d2a3b030` by the time this report was written. Both were still in progress when checked. Earlier runs failed; those failures were corrected in the latest commits, so the full suite is not yet reported as passing.
+CI run 41 ([run 52961557037](https://github.com/Umbra-Holdings/umbra-holdings.github.io/actions/runs/52961557037)) covers commit `36709e02d0c2b0363395953ab962fde04a2a0940`. CI run 42 ([run 52961560777](https://github.com/Umbra-Holdings/umbra-holdings.github.io/actions/runs/52961560777)) covers the rules change at commit `ac8d3053fddf2d5d0e7a93f98265ba19d2a3b030`. Both were still in progress when checked. Earlier runs failed; those failures were corrected in the latest commits, so the full suite is not yet reported as passing.
 
 ## Safety and limitations
 
