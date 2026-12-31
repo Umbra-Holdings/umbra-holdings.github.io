@@ -97,7 +97,7 @@ service cloud.firestore {
           && request.resource.data.user_id == customerId
           && request.resource.data.balance_minor is int && request.resource.data.balance_minor >= 0 && request.resource.data.balance_minor <= 1000000000
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance_minor','simulated_balance','last_operation_id'])
-          && request.resource.data.simulated_balance == request.resource.data.balance_minor / 100
+          && request.resource.data.simulated_balance == request.resource.data.balance_minor / 100.0
           && request.resource.data.last_operation_id is string
           && existsAfter(/databases/$(database)/documents/customers/$(customerId)/accounts/$(accountId)/transactions/$(request.resource.data.last_operation_id))
           && validAccountOperation(customerId, accountId, request.resource.data.last_operation_id);
