@@ -1187,9 +1187,9 @@ document.getElementById("signOut").addEventListener("click",async()=>{
 });
 (async()=>{try{if(!supabaseClient)throw new Error("Supabase library did not load.");const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session&&data.session.user)await activateSupabaseUser(data.session.user);}catch(error){showAuthMessage("Supabase connection unavailable: "+(error.message||"Please refresh and try again."));}})();
 render();
-window.addEventListener("focus",()=>{if(activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments())});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments())});
-setInterval(()=>{if(activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments())},60000);
+window.addEventListener("focus",()=>{if(activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments()).then(()=>loadSavingsAutomation())});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments()).then(()=>loadSavingsAutomation())});
+setInterval(()=>{if(activeUserId)refreshSupabaseWorkspace().then(()=>processRecurringPayments()).then(()=>loadSavingsAutomation())},60000);
 document.getElementById("billNextDate").value=isoDate(new Date());document.getElementById("purchaseNextDate").value=nextCycleDate("monthly",new Date());document.getElementById("subscriptionNextDate").value=nextCycleDate("monthly",new Date());
 if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 /* UMBRA 2069: accessible cinematic reveals and synthetic chart controls */
