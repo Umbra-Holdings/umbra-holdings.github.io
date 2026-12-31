@@ -37,7 +37,7 @@ service cloud.firestore {
         && data.transaction_type in ['transfer','deposit','purchase','recurring']
         && ((data.transaction_type == 'deposit' && data.direction == 'in') || (data.transaction_type != 'deposit' && data.direction == 'out'))
         && data.amount_minor is int && data.amount_minor > 0 && data.amount_minor <= 10000000
-        && data.amount == data.amount_minor / 100 && data.currency == 'GBP' && data.status == 'simulated'
+        && data.amount is number && data.amount > 0 && data.amount <= 100000 && data.currency == 'GBP' && data.status == 'simulated'
         && data.description is string && data.description.size() > 0 && data.description.size() <= 120
         && data.reference is string && data.reference.size() <= 80
         && data.operation_id == operationId && data.created_at is timestamp
@@ -80,8 +80,7 @@ service cloud.firestore {
         allow update: if signedInAs(customerId)
           && request.resource.data.user_id == customerId
           && request.resource.data.balance_minor is int && request.resource.data.balance_minor >= 0 && request.resource.data.balance_minor <= 1000000000
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance_minor','simulated_balance','last_operation_id'])
-          && request.resource.data.simulated_balance == request.resource.data.balance_minor / 100
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['balance_minor','last_operation_id'])
           && request.resource.data.last_operation_id is string
           && existsAfter(/databases/$(database)/documents/customers/$(customerId)/accounts/$(accountId)/transactions/$(request.resource.data.last_operation_id))
           && validOperation(customerId, accountId, request.resource.data.last_operation_id);
