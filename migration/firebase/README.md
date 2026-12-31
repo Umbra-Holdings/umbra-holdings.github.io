@@ -1,35 +1,35 @@
-# Firebase demo backend
+# Firebase demo application
 
-This directory contains the Firebase configuration, Firestore security rules, and emulator tests for the Umbra Financial demo.
+This directory contains the browser Firebase configuration, Firestore rules, emulator configuration, and automated tests for the UMBRA Financial Banking demonstration.
 
-## Runtime design
+## Architecture
 
-- Firebase Authentication identifies each demo customer.
-- Firestore stores each customer's profile, synthetic account balances, and supported simulated transactions.
-- Account balances use integer pence in `balance_minor`. The displayed decimal amount is a compatibility field for the interface.
-- Registration creates a profile and three clearly fictional demo accounts. No real money or real banking data is used.
-- The current client supports a persisted simulated outgoing transfer from the signed-in customer's own account. A transfer and its matching transaction record are committed atomically.
-- Client-side local storage may hold interface preferences and demo-only features that have not yet been moved to Firestore. It is not authoritative for the supported Firestore account balances.
+- Firebase Authentication handles account creation, email verification, sign-in, password reset, session restoration, and sign-out.
+- Firestore stores customer profile fields, synthetic accounts, integer-pence balances, account-scoped transaction records, and owner-scoped workspace data such as bills, subscriptions, payment requests, saved recipients, card settings, and document metadata.
+- Every browser-side balance operation is paired with an immutable transaction record in one Firestore transaction. Supported operations are a synthetic incoming credit, a simulated outgoing payment, a purchase, and a due simulated bill or subscription.
+- A simulated outgoing payment records only the customer's own debit. It never credits another customer or sends a real payment.
+- Browser storage is not used for customer financial or profile persistence. The optional local test mode connects only when the page is opened on localhost with `?firebaseEmulator=1`.
 
-## Local security tests
+## Security model
 
-From this directory, run:
+Firestore rules require authentication, bind every customer document to the signed-in UID, permit only the fixed fictional account seeds, and validate paired transaction/account writes. Direct balance edits, unpaired or duplicate operation writes, cross-customer access, profile ownership changes, and record deletion are denied. Workspace metadata is owner-only and limited to the app's supported fields.
+
+The demonstration client permits a signed-in customer to add a bounded fictional credit to their own account. Those balances are synthetic and have no financial value. Cross-customer transfers and real payments are not implemented.
+
+## Tests
+
+From this directory:
 
 ```sh
 npm install
+npx playwright install chromium
 npm test
 ```
 
-The test suite starts the Firestore emulator and uses a demo project ID. It does not connect to a production Firebase project.
+The test script starts only the local Authentication and Firestore emulators. It runs the Firestore rules suite and Chromium browser integration tests against a local static server. It does not connect to production Firebase.
 
-## Firebase project setup and deployment
+## Project setup and deploy
 
-Before enabling a live Firebase connection, an authorized project owner must confirm the project ID, web app configuration, Authentication providers, authorized domains, and Spark plan. Deploy the rules only after reviewing them against that project and confirming the demo account seeding behavior. Do not add service account keys or other private credentials to this repository.
+The public browser configuration targets Firebase project `umbra-financial-banking` and app ID `1:696244002607:web:ba79d200e36540e6c90bda`. No server credentials are stored here.
 
-The browser Firebase configuration is public client configuration. Firestore rules provide the access control; the configuration does not grant administrative access.
-
-## Current scope
-
-The rules restrict customer reads to the authenticated customer's UID path, permit only the fixed synthetic account seeds at account creation, and enforce a bounded atomic debit paired with its matching simulated transaction. Direct balance changes, unmatched transaction writes, cross-customer access, and customer deletion are denied. Cross-customer payments and server-driven features are not part of this Spark-only client.
-
-No historical records are part of this setup. New demo registrations create fresh Firebase records.
+An authenticated Firebase project owner must deploy `firestore.rules` to the existing project and verify Email/Password Auth, email templates, the `umbra-holdings.github.io` authorized domain, and the Firestore database before a production website cutover. This repository does not enable billing or provision paid services. No historical customer records are imported.
