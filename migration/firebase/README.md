@@ -1,6 +1,6 @@
 # UMBRA FINANCIAL BANKING — Firebase migration kit
 
-Status: preparation only. This branch does not change the live site or Supabase project.
+Status: Firebase frontend integrated on this migration branch only. No production deployment, Supabase change, customer import, or live cutover has occurred.
 
 ## Non-negotiable controls
 - Firebase project must remain on the no-cost Spark plan. Do not add a billing account or upgrade to Blaze.
@@ -10,8 +10,11 @@ Status: preparation only. This branch does not change the live site or Supabase 
 - The current public app is a demo. Import only the existing demo/customer records and do not treat balances as real money.
 
 ## Findings from the current app
-- Current frontend authenticates through Supabase Auth.
-- Supabase public tables currently used by the app: `profiles` and `demo_accounts`.
+- The migration-branch frontend now uses Firebase Authentication (Email/Password) with explicit LOCAL browser persistence, email verification, resend-verification, password-reset and password-confirmation flows.
+- The migration-branch frontend reads the signed-in customer's profile and nested demo accounts from Firestore under `customers/{uid}` and `customers/{uid}/accounts/{accountId}`.
+- New demo registrations create a Firebase Auth user and a basic Firestore customer profile (`full_name`, `email`). Profile display-name changes update Firebase Auth; additional profile fields, document filenames and synthetic banking activity remain browser-local.
+- The app's Supabase browser client and Supabase Auth calls have been removed from the migration-branch `index.html`. This is not a production cutover.
+- Historical Supabase source tables for a future controlled migration: `profiles` and `demo_accounts`.
 - The app reads account seed balances from `demo_accounts`, but most demo activity (including simulated transfers and transaction history) is currently stored in per-user browser `localStorage`. Those browser-local records are not in Supabase and cannot be bulk-exported centrally; users' own browsers would need an authenticated one-time sync if we later choose to migrate that local state.
 - The app contains a reference to `demo_transactions` in the known Supabase schema, but current frontend code does not query it. Export it anyway if it contains records.
 
@@ -75,9 +78,10 @@ Using the original UUID as Firebase UID and Firestore customer document ID prese
 4. Run Auth import and check all users, verified states, and import errors.
 5. Import profiles/accounts/transactions into Firestore and compare row counts and IDs.
 6. Deploy and test Firebase security rules in the Firebase Rules Playground / Emulator.
-7. Implement and test Firebase client integration on a separate branch.
-8. Test existing users, new registration, verification, password reset, logout, session restore, customer isolation, and Firestore reads.
-9. Only after all gates pass, replace Supabase client code and publish. Keep a rollback plan and do not delete the Supabase project or exports until the founder confirms migration success.
+7. Firebase client integration is now implemented on `migration/firebase-full-2026-12-30`; it has not been browser-tested against the live Firebase project.
+8. Remaining Firestore compatibility probes and emulator tests are deliberately deferred to a later stage. Then test registration, verification, login, password reset, logout, LOCAL session restore, customer isolation and Firestore reads/writes using synthetic accounts.
+9. Confirm the actual app hostname is listed in Firebase Authentication > Settings > Authorized domains, and verify the Firebase email action links return to the app.
+10. Only after all tests, data reconciliation and security review pass may a separate explicit cutover decision be considered. Keep a rollback plan and do not delete the Supabase project or exports until the founder confirms migration success.
 
 ## What is not migrated automatically
 - Existing browser-local `umbraMoneyDemoV1:{uid}` records (simulated activity, pots, requests, cards, bills, subscriptions and other local state).
@@ -93,4 +97,6 @@ The migration runner must use Application Default Credentials from the owner's a
 - Project ID: `umbra-financial-banking`.
 - Public browser configuration is stored in `firebase-web-config.js` on this migration branch.
 - Analytics is intentionally not initialised; it is not required for authentication or Firestore and is not needed for this migration.
-- The bootstrap is not yet loaded by the live app. Supabase remains the active authentication/data backend until customer import, rules verification, frontend integration tests, and explicit cutover readiness are complete.
+- Firebase SDKs and the staged web config are loaded by `index.html` on this migration branch. The service-worker cache was bumped to `umbra-financial-banking-v25` so the new frontend can be fetched.
+- This branch is not the live website. Supabase remains unchanged and available for rollback; no production deployment has been made.
+- Browser-level end-to-end testing, emulator compatibility tests, customer-data migration, and explicit cutover approval remain outstanding.
