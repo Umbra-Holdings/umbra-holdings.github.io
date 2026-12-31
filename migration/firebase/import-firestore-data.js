@@ -34,6 +34,14 @@ function numeric(row, field, file) {
   if (!Number.isFinite(value)) throw new Error("Invalid " + field + " in " + file + "; import stopped.");
   return value;
 }
+function minorUnits(row, field, file) {
+  const value = numeric(row, field, file);
+  const minor = Math.round(value * 100);
+  if (!Number.isSafeInteger(minor) || minor < 0 || Math.abs(value * 100 - minor) > 0.000001) {
+    throw new Error("Invalid " + field + " minor-unit amount in " + file + "; import stopped.");
+  }
+  return minor;
+}
 async function commitChunks(ops) {
   for (let i = 0; i < ops.length; i += 450) {
     const batch = db.batch();
@@ -81,6 +89,7 @@ async function commitChunks(ops) {
         account_name: required(row, "account_name", "demo_accounts.csv"),
         currency: String(row.currency || "GBP").trim(),
         simulated_balance: numeric(row, "simulated_balance", "demo_accounts.csv"),
+        balance_minor: minorUnits(row, "simulated_balance", "demo_accounts.csv"),
         created_at: String(row.created_at || ""),
         migrated_from: "supabase",
       },

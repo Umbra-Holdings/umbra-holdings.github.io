@@ -12,10 +12,10 @@ Status: Firebase frontend integrated on this migration branch only. No productio
 ## Findings from the current app
 - The migration-branch frontend now uses Firebase Authentication (Email/Password) with explicit LOCAL browser persistence, email verification, resend-verification, password-reset and password-confirmation flows.
 - The migration-branch frontend reads the signed-in customer's profile and nested demo accounts from Firestore under `customers/{uid}` and `customers/{uid}/accounts/{accountId}`.
-- New demo registrations create a Firebase Auth user and a basic Firestore customer profile (`full_name`, `email`). Profile display-name changes update Firebase Auth; additional profile fields, document filenames and synthetic banking activity remain browser-local.
+- New demo registrations create a Firebase Auth user, a Firestore customer profile, and three fixed fictional accounts. Display-name changes update Firebase Auth and Firestore. Optional profile fields, document filenames, and other simulator activity remain browser-local.
 - The app's Supabase browser client and Supabase Auth calls have been removed from the migration-branch `index.html`. This is not a production cutover.
 - Historical Supabase source tables for a future controlled migration: `profiles` and `demo_accounts`.
-- The app reads account seed balances from `demo_accounts`, but most demo activity (including simulated transfers and transaction history) is currently stored in per-user browser `localStorage`. Those browser-local records are not in Supabase and cannot be bulk-exported centrally; users' own browsers would need an authenticated one-time sync if we later choose to migrate that local state.
+- Firestore is authoritative for the three demo-account balances. A simulated outgoing payment updates its balance and creates its transaction document in one Firestore transaction; rules require that paired debit and record. Imported historical transactions are read from Firestore. Other simulator activity (incoming examples, purchases, bills, subscriptions, pots, and requests) remains in per-user browser `localStorage` and is explicitly not cross-device persistent.
 - The app contains a reference to `demo_transactions` in the known Supabase schema, but current frontend code does not query it. Export it anyway if it contains records.
 
 ## Password migration feasibility
@@ -79,7 +79,7 @@ Using the original UUID as Firebase UID and Firestore customer document ID prese
 5. Import profiles/accounts/transactions into Firestore and compare row counts and IDs.
 6. Deploy and test Firebase security rules in the Firebase Rules Playground / Emulator.
 7. Firebase client integration is now implemented on `migration/firebase-full-2026-12-30`; it has not been browser-tested against the live Firebase project.
-8. Remaining Firestore compatibility probes and emulator tests are deliberately deferred to a later stage. Then test registration, verification, login, password reset, logout, LOCAL session restore, customer isolation and Firestore reads/writes using synthetic accounts.
+8. Run the automated Firestore Emulator Suite tests from this directory with `npm install && npm test`; GitHub Actions repeats them on the migration branch. Browser-level Auth email delivery, session restoration, mobile, and live-project checks still require the owner's Firebase authorization and a browser session.
 9. Confirm the actual app hostname is listed in Firebase Authentication > Settings > Authorized domains, and verify the Firebase email action links return to the app.
 10. Only after all tests, data reconciliation and security review pass may a separate explicit cutover decision be considered. Keep a rollback plan and do not delete the Supabase project or exports until the founder confirms migration success.
 
@@ -125,3 +125,10 @@ Referential-integrity checks returned zero profiles without Auth users, zero Aut
 - The Firestore importer now maps account IDs to their owner IDs and rejects any transaction whose exported owner does not match its account owner.
 
 These changes have been committed on `migration/firebase-full-2026-12-30` but have **not** been deployed to Firebase. Emulator compatibility tests and browser tests are still required before import or cutover.
+
+
+## Persisted demo transfers and emulator tests
+
+The account balance is stored as integer `balance_minor` (pence); legacy `simulated_balance` is retained during import for compatibility. The client can only decrease an account balance in the same atomic Firestore transaction that creates its matching simulated outgoing transaction. Firestore rules reject direct balance edits, credits, unpaired transactions, cross-customer access, oversized amounts, and transaction updates/deletes. These rules support an account holder's own simulated outgoing payment; they do not authorize a transfer to another customer's account. Cross-customer transfer would require a trusted backend, which this Spark-only migration intentionally does not add.
+
+Run the emulator-only security tests with `npm install && npm test` in `migration/firebase`. The GitHub Actions workflow runs the same suite. It never connects to the production Firebase project. Do not deploy the staged rules until these tests pass and the live project is checked by its owner.

@@ -176,6 +176,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <div class="shell" id="appShell">
 <header class="top"><div class="brand"><div class="mark">U</div>UMBRA <span style="color:var(--gold)">FINANCIAL BANKING</span></div><div class="top-actions"><button class="secondary" id="createAnotherAccount" type="button">Create another account</button><button class="profile profile-button" id="signOut" type="button" aria-label="Sign out of demo" title="Sign out">D</button></div></header>
 <div class="demo">⚠ DEMONSTRATION ONLY · TEST MONEY · NO REAL VALUE <span id="customerModeLabel" style="float:right">PERSONAL DEMO</span></div>
+<div class="notice" style="margin:-8px 0 16px">Firebase stores your verified demo profile, three fictional account balances and simulated outgoing-payment records. Other simulator activity may stay in this browser. No real funds or transfers are involved.</div>
 <div id="workspaceStatus" class="notice" role="status" aria-live="polite" style="display:none;padding:10px 12px;border:1px solid #806a3f;border-radius:10px;margin:0 0 14px"></div>
 <main><h1 class="visually-hidden">UMBRA FINANCIAL BANKING demonstration app</h1>
 <section id="home" class="view active">
@@ -409,15 +410,40 @@ function prepareState(candidate){
 }
 let state=prepareState(null);
 function userStorageKey(base,userId=activeUserId){return base+":"+(userId||"anonymous");}
-function loadStateForUser(userId,remoteAccounts){
- activeUserId=userId;let stored=null;try{stored=JSON.parse(localStorage.getItem(userStorageKey("umbraMoneyDemoV1",userId))||"null")}catch(e){}
- state=prepareState(stored);
- if(!stored&&Array.isArray(remoteAccounts)&&remoteAccounts.length===3){
-  const labels={"current account":"Current account","savings account":"Savings pot","everyday pot":"Everyday pot"};
-  state.accounts=remoteAccounts.map((a,i)=>({...initialAccounts[i],name:labels[String(a.account_name||"").toLowerCase()]||initialAccounts[i].name,balance:Number(a.simulated_balance)}));
- }
+async function seedDemoAccounts(uid){
+ const customerRef=firebaseDb.collection("customers").doc(uid);
+ const refs=initialAccounts.map(account=>customerRef.collection("accounts").doc(account.id));
+ await firebaseDb.runTransaction(async transaction=>{
+  const snapshots=await Promise.all(refs.map(ref=>transaction.get(ref)));
+  refs.forEach((ref,index)=>{
+   if(snapshots[index].exists)return;
+   const account=initialAccounts[index],balanceMinor=Math.round(account.balance*100);
+   transaction.set(ref,{user_id:uid,account_name:account.name,currency:"GBP",balance_minor:balanceMinor,simulated_balance:account.balance,created_at:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+ });
 }
-let storageAvailable=true;function save(){if(!activeUserId)return;try{localStorage.setItem(userStorageKey("umbraMoneyDemoV1"),JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
+function loadStateForUser(userId,remoteAccounts,remoteTransactions){
+ activeUserId=userId;
+ let stored=null;try{stored=JSON.parse(localStorage.getItem(userStorageKey("umbraMoneyDemoV1",userId))||"null")}catch(e){}
+ state=prepareState(stored);
+ const byKey=new Map();
+ remoteAccounts.forEach(account=>{
+  const name=String(account.account_name||"").trim().toLowerCase();
+  const key=name.includes("current")?"current":name.includes("sav")?"savings":(name.includes("everyday")||name.includes("spending")||name.includes("pot"))?"spaces":"";
+  if(!key||byKey.has(key))throw new Error("Firebase account records do not match the three supported demo accounts.");
+  byKey.set(key,account);
+ });
+ if(byKey.size!==3)throw new Error("Firebase must contain all three demo accounts before the workspace can open.");
+ state.accounts=initialAccounts.map(template=>{
+  const account=byKey.get(template.id);
+  const balanceMinor=Number.isSafeInteger(account.balance_minor)?account.balance_minor:Math.round(Number(account.simulated_balance)*100);
+  if(!account.id||!Number.isSafeInteger(balanceMinor)||balanceMinor<0)throw new Error("A Firebase demo account has an invalid balance or identifier.");
+  return {...template,firestoreId:account.id,name:String(account.account_name||template.name),balance:balanceMinor/100};
+ });
+ const localTransactions=Array.isArray(state.transactions)?state.transactions:[];
+ const remoteIds=new Set(remoteTransactions.map(transaction=>transaction.id));
+ state.transactions=[...remoteTransactions,...localTransactions.filter(transaction=>!remoteIds.has(transaction.id))];
+}let storageAvailable=true;function save(){if(!activeUserId)return;try{localStorage.setItem(userStorageKey("umbraMoneyDemoV1"),JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
 function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
 function renderAccounts(target){document.getElementById(target).innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+a.number+'</span></div><strong>'+money(a.balance)+'</strong><small>'+a.name+'</small></div></div>').join("")}
 function txHtml(t){return '<div class="tx"><div class="tx-icon">'+(t.kind==="transfer"?"↗":"↻")+'</div><div class="tx-main"><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||"Demo transfer")+'</small></div><div class="amount '+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</div></div>'}
@@ -513,24 +539,40 @@ const fromId=document.getElementById("from").value,amount=Math.round(Number(docu
 if(!from||!name||sortCode.length!==6||accountNumber.length!==8){msg.className="danger";msg.textContent="Enter the recipient's name, a six-digit UK sort code and an eight-digit account number.";return}
 if(!Number.isFinite(amount)||amount<0.01||amount>100000){msg.className="danger";msg.textContent="Enter an amount between £0.01 and £100,000.";return}
 if(amount>from.balance){msg.className="danger";msg.textContent="Insufficient demo balance in the selected account.";return}
-pendingTransfer={fromId,amount,ref,name,bank,sortCode,accountNumber};
+pendingTransfer={fromId,amount,ref,name,bank,sortCode,accountNumber,transferId:"UMB-EXT-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2))};
 document.getElementById("reviewSummary").textContent=money(amount)+" to "+name+(bank?" · "+bank:"")+" · Sort code "+sortCode.replace(/(\\d{2})(\\d{2})(\\d{2})/,"$1-$2-$3")+" · Account ending "+accountNumber.slice(-4)+(ref?" · Reference: "+ref:"");
 document.getElementById("transferReview").classList.remove("hidden");
 });
 document.getElementById("cancelTransfer").addEventListener("click",()=>{pendingTransfer=null;document.getElementById("transferReview").classList.add("hidden");document.getElementById("transferMessage").textContent="Payment cancelled. No demo balance changed."});
-document.getElementById("confirmTransfer").addEventListener("click",()=>{
-if(!pendingTransfer)return;
-const p=pendingTransfer,from=state.accounts.find(x=>x.id===p.fromId);
-if(!from||p.amount>from.balance){document.getElementById("transferMessage").className="danger";document.getElementById("transferMessage").textContent="The simulated payment could not be recorded. Check the demo balance.";return}
-const txid="UMB-EXT-"+(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+"-"+Math.random().toString(36).slice(2)),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"});
-from.balance=Math.round((from.balance-p.amount)*100)/100;
-state.transactions.unshift({id:txid,kind:"transfer",title:"To "+p.name,direction:"out",amount:p.amount,date,reference:p.ref||"External bank demo payment",recipientBank:p.bank,recipientSortCodeLast2:p.sortCode.slice(-2),recipientAccountLast4:p.accountNumber.slice(-4)});
-state.journal.push({txid,date,account:from.name,side:"DEBIT",amount:p.amount},{txid,date,account:"External bank demo clearing",side:"CREDIT",amount:p.amount});
-pendingTransfer=null;document.getElementById("transferReview").classList.add("hidden");save();render();
-document.getElementById("transferMessage").className="success";document.getElementById("transferMessage").textContent="Simulated payment recorded to "+p.name+". No money was sent to the recipient's bank.";
-document.getElementById("transferForm").reset();document.getElementById("amount").value="";
-});
-document.getElementById("receiveForm").addEventListener("submit",e=>{
+document.getElementById("confirmTransfer").addEventListener("click",async()=>{
+ if(!pendingTransfer)return;
+ const button=document.getElementById("confirmTransfer");
+ const p=pendingTransfer,from=state.accounts.find(x=>x.id===p.fromId);
+ if(!from||!activeUserId||!firebaseAuth?.currentUser||firebaseAuth.currentUser.uid!==activeUserId){document.getElementById("transferMessage").className="danger";document.getElementById("transferMessage").textContent="Your Firebase session is unavailable. Sign in again before recording a demo payment.";return}
+ if(!Number.isFinite(p.amount)||p.amount<=0||p.amount>100000){document.getElementById("transferMessage").className="danger";document.getElementById("transferMessage").textContent="Enter a valid demo amount.";return}
+ button.disabled=true;document.getElementById("transferMessage").className="notice";document.getElementById("transferMessage").textContent="Recording the simulated payment securely…";
+ const txid=p.transferId,amountMinor=Math.round(p.amount*100),accountRef=firebaseDb.collection("customers").doc(activeUserId).collection("accounts").doc(from.firestoreId||from.id),transferRef=accountRef.collection("transactions").doc(txid),dateValue=new Date();
+ try{
+  await firebaseDb.runTransaction(async transaction=>{
+   const [accountSnapshot,transferSnapshot]=await Promise.all([transaction.get(accountRef),transaction.get(transferRef)]);
+   if(transferSnapshot.exists)throw new Error("This simulated payment was already recorded. Reload the workspace to confirm its balance.");
+   if(!accountSnapshot.exists)throw new Error("The selected Firebase demo account no longer exists.");
+   const accountData=accountSnapshot.data(),balanceMinor=Number.isSafeInteger(accountData.balance_minor)?accountData.balance_minor:Math.round(Number(accountData.simulated_balance)*100);
+   if(accountData.user_id!==activeUserId||!Number.isSafeInteger(balanceMinor)||balanceMinor<amountMinor)throw new Error("Insufficient or invalid Firebase demo balance.");
+   transaction.update(accountRef,{balance_minor:balanceMinor-amountMinor,last_transfer_id:txid});
+   transaction.set(transferRef,{account_id:from.firestoreId||from.id,user_id:activeUserId,transaction_type:"transfer",direction:"out",amount_minor:amountMinor,amount:amountMinor/100,currency:"GBP",status:"simulated",description:"To "+p.name.slice(0,100),recipient_name:p.name.slice(0,100),recipient_bank:p.bank.slice(0,80),recipient_sort_code_last2:p.sortCode.slice(-2),recipient_account_last4:p.accountNumber.slice(-4),reference:(p.ref||"External bank demo payment").slice(0,40),transfer_id:txid,created_at:firebase.firestore.FieldValue.serverTimestamp()});
+  });
+  from.balance=Math.round((from.balance-p.amount)*100)/100;
+  state.transactions.unshift({id:txid,kind:"transfer",title:"To "+p.name,direction:"out",amount:p.amount,date:dateValue.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),reference:p.ref||"External bank demo payment"});
+  state.journal.push({txid,date:dateValue.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),account:from.name,side:"DEBIT",amount:p.amount},{txid,date:dateValue.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),account:"External demo clearing",side:"CREDIT",amount:p.amount});
+  pendingTransfer=null;document.getElementById("transferReview").classList.add("hidden");save();render();
+  document.getElementById("transferMessage").className="success";document.getElementById("transferMessage").textContent="Simulated payment recorded in Firebase. No money was sent to the recipient's bank.";
+  document.getElementById("transferForm").reset();document.getElementById("amount").value="";
+ }catch(error){
+  document.getElementById("transferMessage").className="danger";
+  document.getElementById("transferMessage").textContent=error?.code==="permission-denied"?"Firebase rules rejected the simulated payment. No account balance was changed.":String(error?.message||"Could not record the simulated payment. No account balance was changed.");
+ }finally{button.disabled=false;}
+});document.getElementById("receiveForm").addEventListener("submit",e=>{
 e.preventDefault();
 const account=state.accounts.find(a=>a.id===document.getElementById("receiveTo").value),amount=Math.round(Number(document.getElementById("receiveAmount").value)*100)/100,ref=document.getElementById("receiveReference").value.trim()||"Simulated incoming payment",msg=document.getElementById("receiveMessage");
 if(!account||!Number.isFinite(amount)||amount<=0||amount>100000){msg.className="danger";msg.textContent="Enter a valid amount up to £100,000.";return}
@@ -599,13 +641,17 @@ document.getElementById("profileForm").addEventListener("submit",async e=>{
   document.getElementById("profileEmail").value=firebaseAuth.currentUser.email||"";return;
  }
  profileDetails={name:document.getElementById("profileName").value.trim(),email:firebaseAuth.currentUser?.email||"",type:document.getElementById("profileType").value,country:document.getElementById("profileCountry").value.trim(),businessName:document.getElementById("profileBusinessName").value.trim(),dob:document.getElementById("profileDob").value,address:document.getElementById("profileAddress").value.trim()};
- let ok=saveProfileDetails();
- try{if(firebaseAuth.currentUser&&profileDetails.name!==firebaseAuth.currentUser.displayName)await firebaseAuth.currentUser.updateProfile({displayName:profileDetails.name});}
- catch(error){ok=false;document.getElementById("profileSaveMessage").textContent="Profile saved locally, but the Firebase display name could not be updated: "+friendlyAuthError(error,"update the display name");}
- if(ok)document.getElementById("profileSaveMessage").textContent="Profile changes saved in this browser. Your Firebase sign-in profile name was synchronised where permitted.";
+ if(!profileDetails.name||profileDetails.name.length>120){document.getElementById("profileSaveMessage").textContent="Enter a display name between 1 and 120 characters.";return}
+ const button=e.currentTarget.querySelector('button[type="submit"]');button.disabled=true;
+ try{
+  const user=firebaseAuth.currentUser;if(!user||user.uid!==activeUserId)throw new Error("Your Firebase session expired. Sign in again.");
+  await user.updateProfile({displayName:profileDetails.name});
+  await firebaseDb.collection("customers").doc(user.uid).update({full_name:profileDetails.name});
+  const ok=saveProfileDetails();document.getElementById("profileSaveMessage").textContent=ok?"Your display name was saved to Firebase and this browser. Other optional demo profile fields remain in this browser only.":"Firebase saved your display name, but browser-local profile details could not be saved.";
+ }catch(error){document.getElementById("profileSaveMessage").textContent="Could not synchronise the profile with Firebase: "+friendlyAuthError(error,"save the display name");}
+ finally{button.disabled=false}
  renderProfile();
-});
-document.getElementById("documentForm").addEventListener("submit",e=>{
+});document.getElementById("documentForm").addEventListener("submit",e=>{
  e.preventDefault();const input=document.getElementById("documentFile"),file=input.files&&input.files[0];if(!file)return;
  if(file.size>10*1024*1024){document.getElementById("documentMessage").textContent="Choose a file smaller than 10 MB for this demo.";return;}
  profileDocuments.unshift({id:"DOC-"+Date.now(),type:document.getElementById("documentType").value,name:file.name,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),status:"Selected locally · Not submitted",size:file.size});
@@ -702,16 +748,24 @@ document.getElementById("customerType").addEventListener("change",e=>{const busi
 async function activateFirebaseUser(user){
  const uid=user.uid;if(activeUserId===uid&&document.body.classList.contains("session-active"))return;
  showAuthMessage("Login accepted. Loading your demo workspace…");
- let remoteAccounts=[],profileRow=null,loadError=null;
- try{
-  const [accountsSnap,profileSnap]=await Promise.all([
-   firebaseDb.collection("customers").doc(uid).collection("accounts").orderBy("created_at").get(),
-   firebaseDb.collection("customers").doc(uid).get()
-  ]);
-  remoteAccounts=accountsSnap.docs.map(doc=>({id:doc.id,...doc.data()}));profileRow=profileSnap.exists?profileSnap.data():null;
- }catch(error){loadError=error;}
- loadStateForUser(uid,remoteAccounts);loadProfileForUser(user);
- if(profileRow?.full_name&&!profileDetails.name)profileDetails.name=profileRow.full_name;
+ const customerRef=firebaseDb.collection("customers").doc(uid);
+ const [accountsSnap,profileSnap]=await Promise.all([
+  customerRef.collection("accounts").orderBy("created_at").get(),
+  customerRef.get()
+ ]);
+ if(!profileSnap.exists)throw new Error("The Firebase customer profile is missing. Ask the demo owner to complete the migration.");
+ const remoteAccounts=accountsSnap.docs.map(doc=>({id:doc.id,...doc.data()}));
+ if(remoteAccounts.length!==3)throw new Error("Firebase account data is incomplete. The demo workspace was not opened.");
+ const transactionSnapshots=await Promise.all(remoteAccounts.map(account=>customerRef.collection("accounts").doc(account.id).collection("transactions").get()));
+ const remoteTransactions=transactionSnapshots.flatMap(snapshot=>snapshot.docs.map(doc=>{
+  const data=doc.data(),dateValue=data.created_at?.toDate?data.created_at.toDate():new Date(data.created_at||Date.now()),date=Number.isFinite(dateValue.getTime())?dateValue.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"Date unavailable";
+  const type=String(data.transaction_type||"").toLowerCase(),direction=data.direction||(type.includes("credit")||type.includes("deposit")?"in":"out");
+  const amount=Number.isSafeInteger(data.amount_minor)?data.amount_minor/100:Number(data.amount);
+  return {id:doc.id,kind:type.includes("transfer")?"transfer":"purchase",title:String(data.description||"Demo transaction"),direction,amount,date,reference:String(data.reference||data.status||"Demo record")};
+ }));
+ const profileRow=profileSnap.data();
+ loadStateForUser(uid,remoteAccounts,remoteTransactions);loadProfileForUser(user);
+ if(profileRow?.full_name)profileDetails.name=profileRow.full_name;
  if(profileRow?.email)profileDetails.email=profileRow.email;
  saveProfileDetails();document.body.classList.add("session-active");
  const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
@@ -719,12 +773,9 @@ async function activateFirebaseUser(user){
  document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
  const cardName=document.querySelector(".card-foot span");if(cardName)cardName.textContent=safe((profileDetails.businessName||name).toUpperCase().slice(0,22));
  renderProfile();render();
- const status=document.getElementById("workspaceStatus");
- if(loadError){status.textContent="Signed in, but Firebase demo records could not be loaded. Browser-local sample balances may be shown. "+friendlyAuthError(loadError,"load demo records");status.style.display="block";}
- else{status.textContent="";status.style.display="none";}
+ const status=document.getElementById("workspaceStatus");status.textContent="";status.style.display="none";
  showAuthMessage("");
-}
-async function handleFirebaseActionCode(){
+}async function handleFirebaseActionCode(){
  const params=new URLSearchParams(window.location.search),mode=params.get("mode"),code=params.get("oobCode");
  if(!mode||!code)return false;
  if(mode==="resetPassword"){
@@ -764,6 +815,7 @@ document.getElementById("registerForm").addEventListener("submit",async e=>{
   await firebasePersistenceReady;const credential=await firebaseAuth.createUserWithEmailAndPassword(profile.email,password),user=credential.user;
   await user.updateProfile({displayName:profile.name});
   await firebaseDb.collection("customers").doc(user.uid).set({full_name:profile.name,email:profile.email},{merge:false});
+  await seedDemoAccounts(user.uid);
   profileDetails={name:profile.name,email:profile.email,type:profile.type,country:"United Kingdom",businessName:profile.businessName,dob:"",address:""};
   localStorage.setItem(userStorageKey(demoProfileKey,user.uid),JSON.stringify(profileDetails));
   await user.sendEmailVerification(firebaseActionSettings);await firebaseAuth.signOut();
