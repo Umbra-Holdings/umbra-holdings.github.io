@@ -141,7 +141,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <button class="primary" type="submit">Sign in →</button>
     <button class="link auth-secondary" id="forgotPassword" type="button">Forgot password?</button>
     <button class="link auth-secondary" id="showResendConfirmation" type="button">Resend confirmation email</button>
-    <div class="auth-legal">Sign in uses Supabase authentication. This remains a demonstration: no real bank account or financial service is provided.</div>
+    <div class="auth-legal">Sign in uses Firebase Authentication. This remains a demonstration: no real bank account or financial service is provided.</div>
    </form>
    <form id="resetPasswordForm" class="auth-form hidden">
     <div><label for="resetEmail">Email address</label><input id="resetEmail" type="email" autocomplete="email" required></div>
@@ -369,7 +369,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <details class="faq-item"><summary>Do statements include all my activity?</summary><p>The monthly or annual statement is generated from the same demo transaction list used by Activity. It shows combined activity across the three demo accounts because this prototype does not reliably associate every historic transaction with an individual account.</p><button class="secondary" data-go="activity" type="button">View Activity</button></details>
   <details class="faq-item"><summary>Can I upload identity documents and become verified?</summary><p>No real document upload or identity verification is connected. The Profile screen stores only a filename and demo status locally. The verification badge remains Not verified until a properly authorised verification service and reviewer exist.</p><button class="secondary" data-go="profile" type="button">Open Profile</button></details>
   <details class="faq-item"><summary>Does UMBRA calculate my tax or submit returns?</summary><p>No. The Tax Centre classifies synthetic incoming transactions for demonstration only. It is not connected to HMRC, does not calculate a final tax liability and cannot file a tax return.</p><button class="secondary" data-go="tax" type="button">Open Tax Centre</button></details>
-  <details class="faq-item"><summary>Where is my demo information stored?</summary><p>Demo balances, transactions and profile metadata are stored in this browser on this device. There is no cloud account sync or production customer database. Avoid entering real personal, banking, tax or identity information.</p><button class="secondary" data-go="settings" type="button">View Settings</button></details>
+  <details class="faq-item"><summary>Where is my demo information stored?</summary><p>Firebase manages demo sign-in and basic profile identity. Synthetic balances, transactions and document filenames remain in this browser on this device; no production banking database is connected. Avoid entering real personal, banking, tax or identity information.</p><button class="secondary" data-go="settings" type="button">View Settings</button></details>
   <details class="faq-item"><summary>Are cards, direct debits or subscriptions connected?</summary><p>No. Cards are illustrations only. Bills and subscriptions are local trackers that simulate due payments while the demo is open or reopened. No merchant, card scheme or bank is connected.</p><button class="secondary" data-go="cards" type="button">View Cards</button></details>
   <details class="faq-item"><summary>How do I reset the demo?</summary><p>Open Activity and use Reset demo. This clears demo balances and transaction activity stored for this app in this browser. It does not delete profile and document metadata stored separately in the browser.</p><button class="secondary" data-go="activity" type="button">Open Activity</button></details>
 
@@ -383,11 +383,43 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 </main>
 </div>
 <nav class="bottom" aria-label="Main navigation"><button class="active" data-go="home" aria-current="page"><span>⌂</span>Home</button><button data-go="menu"><span>☰</span>Menu</button></nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="./migration/firebase/firebase-web-config.js"></script>
 <script>
-const SUPABASE_URL="https://dlzetcuuflxcsccjsgkz.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY="sb_publishable_auENt0nupAv2-n6MnzCooQ_IjjgChF-";
-const supabaseClient=window.supabase?window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
+const firebaseReady=!!(window.umbraFirebase&&window.umbraFirebase.auth&&window.umbraFirebase.db);
+const firebaseAuth=firebaseReady?window.umbraFirebase.auth:null;
+const firebaseDb=firebaseReady?window.umbraFirebase.db:null;
+const firebasePersistenceReady=firebaseReady?firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL):Promise.reject(new Error("Firebase configuration did not load."));
+let passwordResetCode=null;
+const initialAccounts=[{id:"current",name:"Current account",number:"•• 4821",balance:2450.75},{id:"savings",name:"Savings pot",number:"•• 1906",balance:5200.00},{id:"spaces",name:"Everyday pot",number:"•• 7732",balance:385.40}];
+const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
+const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let activeUserId=null;
+function createDefaultState(){return {accounts:initialAccounts.map(x=>({...x})),transactions:[],journal:[],paymentRequests:[]};}
+function prepareState(candidate){
+ let x=candidate;
+ if(!x||!Array.isArray(x.accounts)||x.accounts.length!==3||!x.accounts.every((a,i)=>a&&a.id===initialAccounts[i].id&&typeof a.name==="string"&&Number.isFinite(a.balance)&&a.balance>=0)||!Array.isArray(x.transactions)||!x.transactions.every(t=>t&&typeof t.id==="string"&&Number.isFinite(t.amount)&&t.amount>0&&typeof t.date==="string")||!Array.isArray(x.journal)||!x.journal.every(j=>j&&typeof j.txid==="string"&&Number.isFinite(j.amount)&&j.amount>0&&["DEBIT","CREDIT"].includes(j.side)))x=createDefaultState();
+ if(!Array.isArray(x.paymentRequests))x.paymentRequests=[];if(typeof x.cardFrozen!=="boolean")x.cardFrozen=false;if(!Array.isArray(x.friends))x.friends=[];if(!Array.isArray(x.bills))x.bills=[];if(!Array.isArray(x.subscriptions))x.subscriptions=[];
+ x.bills.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextMonthlyDate(Number(v.day)||1)});
+ x.subscriptions.forEach(v=>{if(!v.frequency)v.frequency="monthly";if(!v.accountId)v.accountId="current";if(!v.nextPayment)v.nextPayment=nextCycleDate(v.frequency,new Date())});
+ return x;
+}
+let state=prepareState(null);
+function userStorageKey(base,userId=activeUserId){return base+":"+(userId||"anonymous");}
+function loadStateForUser(userId,remoteAccounts){
+ activeUserId=userId;let stored=null;try{stored=JSON.parse(localStorage.getItem(userStorageKey("umbraMoneyDemoV1",userId))||"null")}catch(e){}
+ state=prepareState(stored);
+ if(!stored&&Array.isArray(remoteAccounts)&&remoteAccounts.length===3){
+  const labels={"current account":"Current account","savings account":"Savings pot","everyday pot":"Everyday pot"};
+  state.accounts=remoteAccounts.map((a,i)=>({...initialAccounts[i],name:labels[String(a.account_name||"").toLowerCase()]||initialAccounts[i].name,balance:Number(a.simulated_balance)}));
+ }
+}
+let storageAvailable=true;function save(){if(!activeUserId)return;try{localStorage.setItem(userStorageKey("umbraMoneyDemoV1"),JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
+function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
+function renderAccounts(target){document.getElementById(target).innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+a.number+'</span></div><strong>'+money(a.balance)+'</strong><small>'+a.name+'</small></div></div>').join("")}
+function txHtml(t){return '<div class="tx"><div class="tx-icon">'+(t.kind==="transfer"?"↗":"↻")+'</div><div class="tx-main"><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||"Demo transfer")+'</small></div><div class="amount '+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</div></div>'}
 const initialAccounts=[{id:"current",name:"Current account",number:"•• 4821",balance:2450.75},{id:"savings",name:"Savings pot",number:"•• 1906",balance:5200.00},{id:"spaces",name:"Everyday pot",number:"•• 7732",balance:385.40}];
 const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
 const safe=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -565,17 +597,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-toggle-bil
 document.getElementById("taxCountry").addEventListener("change",renderTax);document.getElementById("taxYear").addEventListener("change",renderTax);
 
 
-/* Demo-only access flow. No credentials, identity details or tax numbers are stored. */
-
+/* Demo-only access flow. Firebase Authentication owns sign-in; synthetic balances and documents remain browser-local. */
 const demoProfileKey="umbraDemoProfileV1";
 const demoDocumentsKey="umbraDemoDocumentsV1";
 let profileDetails={name:"",email:"",type:"personal",country:"United Kingdom",businessName:"",dob:"",address:""};
 let profileDocuments=[];
 function loadProfileForUser(user){
- let saved={};try{saved=JSON.parse(localStorage.getItem(userStorageKey(demoProfileKey,user.id))||"{}")||{}}catch(e){}
- const meta=user.user_metadata||{};
- profileDetails={name:saved.name||meta.full_name||"",email:user.email||saved.email||"",type:meta.account_type||saved.type||"personal",country:saved.country||"United Kingdom",businessName:meta.business_name||saved.businessName||"",dob:"",address:""};
- profileDocuments=[];try{const docs=JSON.parse(localStorage.getItem(userStorageKey(demoDocumentsKey,user.id))||"[]");if(Array.isArray(docs))profileDocuments=docs}catch(e){}
+ const uid=user.uid;let saved={};try{saved=JSON.parse(localStorage.getItem(userStorageKey(demoProfileKey,uid))||"{}")||{}}catch(e){}
+ profileDetails={name:saved.name||user.displayName||"",email:user.email||saved.email||"",type:saved.type||"personal",country:saved.country||"United Kingdom",businessName:saved.businessName||"",dob:saved.dob||"",address:saved.address||""};
+ profileDocuments=[];try{const docs=JSON.parse(localStorage.getItem(userStorageKey(demoDocumentsKey,uid))||"[]");if(Array.isArray(docs))profileDocuments=docs}catch(e){}
 }
 function saveProfileDetails(){if(!activeUserId)return false;try{localStorage.setItem(userStorageKey(demoProfileKey),JSON.stringify(profileDetails));return true}catch(e){return false}}
 function renderProfile(){
@@ -584,31 +614,35 @@ function renderProfile(){
  document.getElementById("profileBusinessWrap").classList.toggle("hidden",profileDetails.type!=="business");
  const badge=document.getElementById("profileVerificationBadge");badge.textContent="Not verified";badge.className="pill";
  document.getElementById("profileVerificationNote").textContent="Demo only · No identity-check provider or authorised reviewer is connected. Your profile and documents have not been verified.";
- document.getElementById("profileDocuments").innerHTML=profileDocuments.length?profileDocuments.map((d,i)=>'<div class="settings-row"><div><b>'+safe(d.type)+'</b><div class="sub">'+safe(d.name)+' · Added '+safe(d.date)+'</div><div class="sub">Status: <strong>'+safe(d.status)+'</strong></div></div><span class="pill">Demo only</span></div>').join(""):'<div class="empty">No documents added yet.</div>';
+ document.getElementById("profileDocuments").innerHTML=profileDocuments.length?profileDocuments.map(d=>'<div class="settings-row"><div><b>'+safe(d.type)+'</b><div class="sub">'+safe(d.name)+' · Added '+safe(d.date)+'</div><div class="sub">Status: <strong>'+safe(d.status)+'</strong></div></div><span class="pill">Demo only</span></div>').join(""):'<div class="empty">No documents added yet.</div>';
 }
 document.getElementById("profileType").addEventListener("change",e=>{profileDetails.type=e.target.value;document.getElementById("profileBusinessWrap").classList.toggle("hidden",profileDetails.type!=="business")});
-document.getElementById("profileForm").addEventListener("submit",e=>{
+document.getElementById("profileForm").addEventListener("submit",async e=>{
  e.preventDefault();
- profileDetails={name:document.getElementById("profileName").value.trim(),email:document.getElementById("profileEmail").value.trim(),type:document.getElementById("profileType").value,country:document.getElementById("profileCountry").value.trim(),businessName:document.getElementById("profileBusinessName").value.trim(),dob:document.getElementById("profileDob").value,address:document.getElementById("profileAddress").value.trim()};
- const ok=saveProfileDetails();document.getElementById("profileSaveMessage").textContent=ok?"Profile changes saved in this browser only.":"Could not save changes in browser storage.";
+ const nextEmail=document.getElementById("profileEmail").value.trim();
+ if(firebaseAuth.currentUser&&nextEmail.toLowerCase()!==String(firebaseAuth.currentUser.email||"").toLowerCase()){
+  document.getElementById("profileSaveMessage").textContent="The sign-in email cannot be changed from this profile form. Use a separate verified account-email change flow.";
+  document.getElementById("profileEmail").value=firebaseAuth.currentUser.email||"";return;
+ }
+ profileDetails={name:document.getElementById("profileName").value.trim(),email:firebaseAuth.currentUser?.email||"",type:document.getElementById("profileType").value,country:document.getElementById("profileCountry").value.trim(),businessName:document.getElementById("profileBusinessName").value.trim(),dob:document.getElementById("profileDob").value,address:document.getElementById("profileAddress").value.trim()};
+ let ok=saveProfileDetails();
+ try{if(firebaseAuth.currentUser&&profileDetails.name!==firebaseAuth.currentUser.displayName)await firebaseAuth.currentUser.updateProfile({displayName:profileDetails.name});}
+ catch(error){ok=false;document.getElementById("profileSaveMessage").textContent="Profile saved locally, but the Firebase display name could not be updated: "+friendlyAuthError(error,"update the display name");}
+ if(ok)document.getElementById("profileSaveMessage").textContent="Profile changes saved in this browser. Your Firebase sign-in profile name was synchronised where permitted.";
  renderProfile();
 });
 document.getElementById("documentForm").addEventListener("submit",e=>{
- e.preventDefault();
- const input=document.getElementById("documentFile"),file=input.files&&input.files[0];
- if(!file)return;
+ e.preventDefault();const input=document.getElementById("documentFile"),file=input.files&&input.files[0];if(!file)return;
  if(file.size>10*1024*1024){document.getElementById("documentMessage").textContent="Choose a file smaller than 10 MB for this demo.";return;}
  profileDocuments.unshift({id:"DOC-"+Date.now(),type:document.getElementById("documentType").value,name:file.name,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),status:"Selected locally · Not submitted",size:file.size});
  try{localStorage.setItem(userStorageKey(demoDocumentsKey),JSON.stringify(profileDocuments));document.getElementById("documentMessage").textContent="Document added to this browser's demo list. No file was uploaded to UMBRA or sent for review.";}
  catch(err){profileDocuments.shift();document.getElementById("documentMessage").textContent="Could not save document details in browser storage.";}
  input.value="";renderProfile();
 });
-
 function setAuthMode(mode){
- const login=mode==="login";
- document.querySelector(".auth-tabs").classList.remove("hidden");
+ const login=mode==="login";document.querySelector(".auth-tabs").classList.remove("hidden");
  document.getElementById("loginForm").classList.toggle("hidden",!login);document.getElementById("registerForm").classList.toggle("hidden",login);
- document.getElementById("resetPasswordForm").classList.add("hidden");document.getElementById("resendConfirmationForm").classList.add("hidden");document.getElementById("updatePasswordForm").classList.add("hidden");
+ ["resetPasswordForm","resendConfirmationForm","updatePasswordForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  document.getElementById("loginTab").classList.toggle("active",login);document.getElementById("registerTab").classList.toggle("active",!login);
  document.getElementById("authTitle").textContent=login?"Welcome back":"Create your demo workspace";
  document.getElementById("authIntro").textContent=login?"Sign in to your private UMBRA demo workspace.":"Create a separate login for your demo workspace.";
@@ -616,23 +650,21 @@ function setAuthMode(mode){
 }
 function showAuthMessage(message){const el=document.getElementById("authMessage");if(el){el.textContent=message||"";el.style.display=message?"block":"";}}
 function friendlyAuthError(error,action){
- const message=String(error?.message||"").toLowerCase();
  const code=String(error?.code||"").toLowerCase();
- const status=Number(error?.status||0);
- if(message.includes("email rate limit")||message.includes("over_email_send_rate_limit")||code.includes("over_email_send_rate_limit")){
-  return "Email sending is temporarily rate-limited. Please do not keep registering or requesting another link. Wait before trying again. UMBRA's current built-in email service has a very low shared sending limit, so new customers may also be affected.";
- }
- if(message.includes("rate limit")||message.includes("too many requests")||status===429||code.includes("over_request_rate_limit")){
-  return "Too many attempts were made in a short period. Please wait before trying again. Your details have not necessarily been rejected.";
- }
- if(message.includes("already registered")||message.includes("already been registered")||message.includes("user already registered")){
-  return "An account may already exist for this email. Return to sign in, or use Forgot password if needed.";
- }
- if(message.includes("invalid email"))return "Please enter a valid email address.";
- if(message.includes("password")&& (message.includes("weak")||message.includes("short")||message.includes("least"))){
-  return "Please choose a stronger password with at least 8 characters.";
- }
- return error?.message||("Could not "+action+". Please try again later.");
+ const messages={
+  "auth/email-already-in-use":"An account already exists for this email. Return to sign in or use Forgot password.",
+  "auth/invalid-email":"Please enter a valid email address.",
+  "auth/weak-password":"Please choose a stronger password with at least 8 characters.",
+  "auth/invalid-credential":"The email or password was not recognised. Check your details or use Forgot password.",
+  "auth/user-disabled":"This demo login has been disabled.",
+  "auth/too-many-requests":"Too many attempts were made. Please wait before trying again.",
+  "auth/network-request-failed":"Network connection failed. Check your connection and try again.",
+  "auth/operation-not-allowed":"Email/password sign-in is not enabled for this Firebase project.",
+  "auth/expired-action-code":"This email link has expired. Request a new one.",
+  "auth/invalid-action-code":"This email link is invalid or has already been used.",
+  "permission-denied":"Firebase denied this data request. Check the staged Firestore rules and account ownership."
+ };
+ return messages[code]||error?.message||("Could not "+action+". Please try again.");
 }
 function showRecoveryMode(){
  document.querySelector(".auth-tabs").classList.add("hidden");
@@ -642,113 +674,154 @@ function showRecoveryMode(){
  document.getElementById("authIntro").textContent="Create a new password for your UMBRA demo login.";
  showAuthMessage("Enter and confirm your new password.");
 }
-document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("login"));document.getElementById("registerTab").addEventListener("click",()=>setAuthMode("register"));
+document.getElementById("loginTab").addEventListener("click",()=>setAuthMode("login"));
+document.getElementById("registerTab").addEventListener("click",()=>setAuthMode("register"));
 document.getElementById("showResendConfirmation").addEventListener("click",()=>{
  document.getElementById("confirmationEmail").value=document.getElementById("loginEmail").value.trim();
  document.querySelector(".auth-tabs").classList.add("hidden");
  ["loginForm","registerForm","resetPasswordForm","updatePasswordForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  document.getElementById("resendConfirmationForm").classList.remove("hidden");
  document.getElementById("authTitle").textContent="Confirm your email";
- document.getElementById("authIntro").textContent="Request another confirmation link for a registration that has not yet been confirmed.";
- showAuthMessage("");
+ document.getElementById("authIntro").textContent="Sign in briefly to request another verification link.";
+ showAuthMessage("Enter your account password to request a new verification email.");
 });
 document.getElementById("forgotPassword").addEventListener("click",()=>{
- const email=document.getElementById("loginEmail").value.trim();
- document.getElementById("resetEmail").value=email;
+ document.getElementById("resetEmail").value=document.getElementById("loginEmail").value.trim();
  document.querySelector(".auth-tabs").classList.add("hidden");
- document.getElementById("loginForm").classList.add("hidden");document.getElementById("registerForm").classList.add("hidden");document.getElementById("updatePasswordForm").classList.add("hidden");
+ ["loginForm","registerForm","updatePasswordForm","resendConfirmationForm"].forEach(id=>document.getElementById(id).classList.add("hidden"));
  document.getElementById("resetPasswordForm").classList.remove("hidden");
  document.getElementById("authTitle").textContent="Reset your password";
  document.getElementById("authIntro").textContent="We will email you a secure link to reset your demo login password.";
- showAuthMessage(email?"":"Enter your email address below.");
+ showAuthMessage("");
 });
 document.getElementById("cancelReset").addEventListener("click",()=>setAuthMode("login"));
 document.getElementById("cancelConfirmation").addEventListener("click",()=>setAuthMode("login"));
 document.getElementById("resendConfirmationForm").addEventListener("submit",async e=>{
- e.preventDefault();const email=document.getElementById("confirmationEmail").value.trim();if(!email||!supabaseClient)return;
- const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Sending a new confirmation email…");
- try{const {error}=await supabaseClient.auth.resend({type:"signup",email,options:{emailRedirectTo:window.location.origin+"/"}});if(error)throw error;showAuthMessage("If this address has a pending registration, a new confirmation email has been requested. Check your inbox and spam folder.");}
- catch(error){showAuthMessage(friendlyAuthError(error,"resend the confirmation email"));}finally{button.disabled=false;}
+ e.preventDefault();const email=document.getElementById("confirmationEmail").value.trim(),password=document.getElementById("confirmationPass").value;
+ if(!email||!password||!firebaseAuth)return;
+ const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Checking account and sending a verification email…");
+ try{const credential=await firebaseAuth.signInWithEmailAndPassword(email,password);
+  if(credential.user.emailVerified){await firebaseAuth.signOut();throw new Error("This email address is already verified. You can sign in normally.");}
+  await credential.user.sendEmailVerification();await firebaseAuth.signOut();
+  showAuthMessage("A verification email has been requested. Check your inbox and spam folder.");
+ }catch(error){try{if(firebaseAuth.currentUser)await firebaseAuth.signOut()}catch(_){}showAuthMessage(friendlyAuthError(error,"resend the verification email"));}
+ finally{button.disabled=false;}
 });
 document.getElementById("resetPasswordForm").addEventListener("submit",async e=>{
- e.preventDefault();const email=document.getElementById("resetEmail").value.trim();if(!email||!supabaseClient)return;
+ e.preventDefault();const email=document.getElementById("resetEmail").value.trim();if(!email||!firebaseAuth)return;
  const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Requesting a password reset…");
- try{const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;showAuthMessage("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");}
- catch(error){showAuthMessage(friendlyAuthError(error,"request a password reset"));}finally{button.disabled=false;}
+ try{await firebaseAuth.sendPasswordResetEmail(email);showAuthMessage("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");}
+ catch(error){showAuthMessage(friendlyAuthError(error,"request a password reset"));}
+ finally{button.disabled=false;}
 });
 document.getElementById("updatePasswordForm").addEventListener("submit",async e=>{
  e.preventDefault();const password=document.getElementById("newPassword").value,confirmPassword=document.getElementById("confirmNewPassword").value;
  if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
  if(password!==confirmPassword){showAuthMessage("The passwords do not match.");return}
+ if(!passwordResetCode){showAuthMessage("This password-reset link is invalid or expired. Request a new one.");return}
  const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Updating your password…");
- try{const {error}=await supabaseClient.auth.updateUser({password});if(error)throw error;document.getElementById("newPassword").value="";document.getElementById("confirmNewPassword").value="";await supabaseClient.auth.signOut();setAuthMode("login");showAuthMessage("Password updated. You can now sign in with your new password.");}
- catch(error){showAuthMessage(error.message||"Could not update your password.");}finally{button.disabled=false;}
+ try{await firebaseAuth.confirmPasswordReset(passwordResetCode,password);passwordResetCode=null;document.getElementById("newPassword").value="";document.getElementById("confirmNewPassword").value="";window.history.replaceState({},document.title,window.location.pathname);setAuthMode("login");showAuthMessage("Password updated. You can now sign in with your new password.");}
+ catch(error){showAuthMessage(friendlyAuthError(error,"update your password"));}
+ finally{button.disabled=false;}
 });
-supabaseClient?.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY")showRecoveryMode();});
 document.getElementById("customerType").addEventListener("change",e=>{const business=e.target.value==="business";document.getElementById("authGate").classList.toggle("business-mode",business);document.getElementById("authGate").classList.toggle("personal-mode",!business)});
-async function activateSupabaseUser(user){
- if(activeUserId===user.id&&document.body.classList.contains("session-active"))return;
+async function activateFirebaseUser(user){
+ const uid=user.uid;if(activeUserId===uid&&document.body.classList.contains("session-active"))return;
  showAuthMessage("Login accepted. Loading your demo workspace…");
- let accountResult={data:[],error:null},profileResult={data:null,error:null};
+ let remoteAccounts=[],profileRow=null,loadError=null;
  try{
-  [accountResult,profileResult]=await Promise.all([
-   supabaseClient.from("demo_accounts").select("id,account_name,currency,simulated_balance").eq("user_id",user.id).order("created_at"),
-   supabaseClient.from("profiles").select("id,full_name,email").eq("id",user.id).maybeSingle()
+  const [accountsSnap,profileSnap]=await Promise.all([
+   firebaseDb.collection("customers").doc(uid).collection("accounts").orderBy("created_at").get(),
+   firebaseDb.collection("customers").doc(uid).get()
   ]);
- }catch(error){accountResult={data:[],error};}
- loadStateForUser(user.id,accountResult.error?[]:(accountResult.data||[]));loadProfileForUser(user);
- if(profileResult.data&&profileResult.data.full_name&&!profileDetails.name)profileDetails.name=profileResult.data.full_name;
- if(profileResult.data&&profileResult.data.email)profileDetails.email=profileResult.data.email;
+  remoteAccounts=accountsSnap.docs.map(doc=>({id:doc.id,...doc.data()}));profileRow=profileSnap.exists?profileSnap.data():null;
+ }catch(error){loadError=error;}
+ loadStateForUser(uid,remoteAccounts);loadProfileForUser(user);
+ if(profileRow?.full_name&&!profileDetails.name)profileDetails.name=profileRow.full_name;
+ if(profileRow?.email)profileDetails.email=profileRow.email;
  saveProfileDetails();document.body.classList.add("session-active");
  const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
- document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
+ document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();
+ document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
  const cardName=document.querySelector(".card-foot span");if(cardName)cardName.textContent=safe((profileDetails.businessName||name).toUpperCase().slice(0,22));
  renderProfile();render();
  const status=document.getElementById("workspaceStatus");
- if(accountResult.error){status.textContent="You are signed in. Demo account records could not be loaded, so temporary sample balances are shown. Details: "+accountResult.error.message;status.style.display="block";}
+ if(loadError){status.textContent="Signed in, but Firebase demo records could not be loaded. Browser-local sample balances may be shown. "+friendlyAuthError(loadError,"load demo records");status.style.display="block";}
  else{status.textContent="";status.style.display="none";}
  showAuthMessage("");
 }
+async function handleFirebaseActionCode(){
+ const params=new URLSearchParams(window.location.search),mode=params.get("mode"),code=params.get("oobCode");
+ if(!mode||!code)return false;
+ if(mode==="resetPassword"){
+  try{await firebaseAuth.verifyPasswordResetCode(code);passwordResetCode=code;showRecoveryMode();}
+  catch(error){showAuthMessage(friendlyAuthError(error,"verify the password-reset link"));}
+  return true;
+ }
+ if(mode==="verifyEmail"){
+  try{await firebaseAuth.applyActionCode(code);showAuthMessage("Email verified successfully. You can now sign in.");}
+  catch(error){showAuthMessage(friendlyAuthError(error,"verify your email"));}
+  window.history.replaceState({},document.title,window.location.pathname);return true;
+ }
+ return false;
+}
 document.getElementById("loginForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=document.getElementById("loginEmail").value.trim(),password=document.getElementById("loginPass").value;if(!email||!password)return;
- if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
+ if(!firebaseReady){showAuthMessage("Firebase could not be initialised. Refresh the page and try again.");return}
  const button=document.querySelector("#loginForm button[type=submit]");button.disabled=true;showAuthMessage("Signing in…");
  try{
-  const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
-  if(error)throw error;
-  if(!data||!data.user)throw new Error("Supabase returned no customer session. Please try again.");
-  document.getElementById("loginPass").value="";
-  await activateSupabaseUser(data.user);
- }catch(error){
-  const message=(error&&error.message?error.message:"Unknown sign-in error").toLowerCase();
-  showAuthMessage(message.includes("invalid login credentials")?"Supabase rejected this email/password combination. If the email is confirmed, use Forgot password to set a fresh password, then sign in again.":(error.message||"Sign-in failed. Please try again."));
- }finally{button.disabled=false;}
+  await firebasePersistenceReady;const credential=await firebaseAuth.signInWithEmailAndPassword(email,password),user=credential.user;
+  if(!user)throw new Error("Firebase returned no customer session.");
+  if(!user.emailVerified){await user.sendEmailVerification();await firebaseAuth.signOut();showAuthMessage("Please verify your email before entering the demo workspace. A verification email has been requested.");return;}
+  document.getElementById("loginPass").value="";await activateFirebaseUser(user);
+ }catch(error){showAuthMessage(friendlyAuthError(error,"sign in"));}
+ finally{button.disabled=false;}
 });
 document.getElementById("registerForm").addEventListener("submit",async e=>{
- e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
- const password=document.getElementById("registerPass").value;if(!profile.name){showAuthMessage("Enter your full name or demo display name.");return}if(!profile.email){showAuthMessage("Enter your email address.");return}if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)){showAuthMessage("Enter a valid email address.");return}if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
+ e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim().toLowerCase(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
+ const password=document.getElementById("registerPass").value;
+ if(!profile.name){showAuthMessage("Enter your full name or demo display name.");return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)){showAuthMessage("Enter a valid email address.");return}
+ if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
  if(profile.type==="business"&&!profile.businessName){showAuthMessage("Enter a fictional business display name.");return}
- if(!supabaseClient){showAuthMessage("Authentication library did not load. Refresh the page and try again.");return}
+ if(!firebaseReady){showAuthMessage("Firebase could not be initialised. Refresh the page and try again.");return}
  const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating your secure demo login…");
- try{const {data,error}=await supabaseClient.auth.signUp({email:profile.email,password,options:{data:{full_name:profile.name,account_type:profile.type,business_name:profile.businessName},emailRedirectTo:window.location.origin+"/"}});
-  if(error)throw error;document.getElementById("registerPass").value="";
-  if(data.user&&Array.isArray(data.user.identities)&&data.user.identities.length===0){setAuthMode("login");document.getElementById("loginEmail").value=profile.email;showAuthMessage("An account already exists for this email address. Sign in with its existing password, or choose Forgot password if you cannot remember it.");}
-  else if(data.session&&data.user){await activateSupabaseUser(data.user);showAuthMessage("Your demo login is ready.");}
-  else{setAuthMode("login");document.getElementById("loginEmail").value=profile.email;document.getElementById("confirmationEmail").value=profile.email;showAuthMessage("Registration received. Before signing in, open the confirmation email from Supabase and tap its confirmation link. If it has not arrived, use the resend confirmation option below.");document.getElementById("resendConfirmationForm").classList.remove("hidden");}
- }catch(error){showAuthMessage(friendlyAuthError(error,"create your demo login"));}finally{button.disabled=false;}
+ try{
+  await firebasePersistenceReady;const credential=await firebaseAuth.createUserWithEmailAndPassword(profile.email,password),user=credential.user;
+  await user.updateProfile({displayName:profile.name});
+  await firebaseDb.collection("customers").doc(user.uid).set({full_name:profile.name,email:profile.email},{merge:false});
+  profileDetails={name:profile.name,email:profile.email,type:profile.type,country:"United Kingdom",businessName:profile.businessName,dob:"",address:""};
+  localStorage.setItem(userStorageKey(demoProfileKey,user.uid),JSON.stringify(profileDetails));
+  await user.sendEmailVerification();await firebaseAuth.signOut();
+  document.getElementById("registerPass").value="";document.getElementById("loginEmail").value=profile.email;
+  setAuthMode("login");showAuthMessage("Your demo login has been created. Open the Firebase verification email, then sign in. Email verification is required before entering the workspace.");
+ }catch(error){showAuthMessage(friendlyAuthError(error,"create your demo login"));}
+ finally{button.disabled=false;}
 });
 document.getElementById("createAnotherAccount").addEventListener("click",async()=>{
- if(!supabaseClient){document.body.classList.remove("session-active");setAuthMode("register");showAuthMessage("Authentication connection unavailable. Refresh and try again.");return}
+ if(!firebaseAuth){document.body.classList.remove("session-active");setAuthMode("register");showAuthMessage("Firebase connection unavailable. Refresh and try again.");return}
  const button=document.getElementById("createAnotherAccount");button.disabled=true;
- try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;activeUserId=null;document.body.classList.remove("session-active");state=prepareState(null);setAuthMode("register");document.getElementById("authGate").scrollTop=0;showAuthMessage("Create a separate customer login using a different email address.");}
- catch(error){showAuthMessage(error.message||"Could not switch account.");}finally{button.disabled=false;}
+ try{await firebaseAuth.signOut();activeUserId=null;document.body.classList.remove("session-active");state=prepareState(null);setAuthMode("register");document.getElementById("authGate").scrollTop=0;showAuthMessage("Create a separate customer login using a different email address.");}
+ catch(error){showAuthMessage(friendlyAuthError(error,"switch account"));}
+ finally{button.disabled=false;}
 });
 document.getElementById("signOut").addEventListener("click",async()=>{
- if(!supabaseClient){showAuthMessage("Authentication connection is unavailable.");return}
- try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;}catch(error){showAuthMessage(error.message||"Could not sign out.");return}
+ if(!firebaseAuth){showAuthMessage("Firebase connection is unavailable.");return}
+ try{await firebaseAuth.signOut();}catch(error){showAuthMessage(friendlyAuthError(error,"sign out"));return}
  activeUserId=null;document.body.classList.remove("session-active");setAuthMode("login");document.getElementById("loginPass").value="";state=prepareState(null);render();
 });
-(async()=>{try{if(!supabaseClient)throw new Error("Supabase library did not load.");const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(data.session&&data.session.user)await activateSupabaseUser(data.session.user);}catch(error){showAuthMessage("Authentication connection unavailable: "+(error.message||"Please refresh and try again."));}})();
+(async()=>{
+ try{
+  if(!firebaseReady)throw new Error("Firebase SDK or configuration did not load.");
+  await firebasePersistenceReady;
+  const handled=await handleFirebaseActionCode();
+  if(!handled)firebaseAuth.onAuthStateChanged(async user=>{
+   if(user&&user.emailVerified){try{await activateFirebaseUser(user)}catch(error){showAuthMessage(friendlyAuthError(error,"load the demo workspace"));}}
+   else if(user&&!user.emailVerified){showAuthMessage("Please verify your email address before entering the demo workspace.");try{await firebaseAuth.signOut()}catch(_){}}
+   else{activeUserId=null;document.body.classList.remove("session-active");}
+  });
+ }catch(error){showAuthMessage("Firebase connection unavailable: "+friendlyAuthError(error,"initialise Firebase"));}
+})();
 
 render();processRecurringPayments();render();window.addEventListener("focus",()=>{if(processRecurringPayments())render()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&processRecurringPayments())render()});setInterval(()=>{if(processRecurringPayments())render()},60000);
 document.getElementById("billNextDate").value=isoDate(new Date());document.getElementById("purchaseNextDate").value=nextCycleDate("monthly",new Date());document.getElementById("subscriptionNextDate").value=nextCycleDate("monthly",new Date());
