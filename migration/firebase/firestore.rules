@@ -7,7 +7,7 @@ service cloud.firestore {
     }
 
     function validProfile() {
-      return request.resource.data.keys().hasOnly(['full_name', 'email', 'created_at', 'migrated_from'])
+      return request.resource.data.keys().hasOnly(['full_name', 'email', 'created_at'])
         && request.resource.data.keys().hasAll(['full_name', 'email'])
         && request.resource.data.full_name is string
         && request.resource.data.full_name.size() > 0
@@ -17,8 +17,7 @@ service cloud.firestore {
         && request.resource.data.email == request.auth.token.email
         && (!('created_at' in request.resource.data)
             || (request.resource.data.created_at is string && request.resource.data.created_at.size() <= 40))
-        && (!('migrated_from' in request.resource.data)
-            || request.resource.data.migrated_from == 'supabase');
+        ;
     }
 
     function validSeedAccount(customerId, accountId) {
