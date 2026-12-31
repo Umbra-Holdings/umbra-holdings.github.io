@@ -46,17 +46,14 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#loginEmail").waitFor({ state: "visible", timeout: 20000 });
   const registrationMessage = await page.locator("#authMessage").innerText();
   assert.match(registrationMessage, /ready|verify.*email/i, "registration should create or resume the Firebase customer: "+registrationMessage+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));
-  const signInResponse = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${apiKey}`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password, returnSecureToken: true })
-  });
-  assert.equal(signInResponse.ok, true, "Auth emulator created the customer account");
-  const authData = await signInResponse.json();
-  const verifyResponse = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:update?key=${apiKey}`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ idToken: authData.idToken, emailVerified: true, returnSecureToken: true })
-  });
-  assert.equal(verifyResponse.ok, true, "test marks the emulator account verified");
+  const codesResponse = await fetch("http://127.0.0.1:9099/emulator/v1/projects/demo-umbra-financial-banking/oobCodes");
+  assert.equal(codesResponse.ok, true, "Auth Emulator exposes the pending verification email");
+  const codes = await codesResponse.json();
+  const verification = codes.oobCodes.find(code => code.email === email && code.requestType === "VERIFY_EMAIL");
+  assert.ok(verification?.oobLink, "registration requested an email verification link");
+  await page.goto(verification.oobLink);
+  await page.getByText(/successfully verified/i).waitFor({ timeout: 10000 });
+  await page.goto(origin + "/?firebaseEmulator=1");
 
   await page.locator("#loginEmail").fill(email);
   await page.locator("#loginPass").fill(password);
