@@ -824,12 +824,13 @@ async function activateFirebaseUser(user){
  const transactionSnapshots=await Promise.all(remoteAccounts.map(account=>customerRef.collection("accounts").doc(account.id).collection("transactions").get()));
  const remoteTransactions=transactionSnapshots.flatMap(snapshot=>snapshot.docs.map(doc=>{
   const data=doc.data(),dateValue=data.created_at?.toDate?data.created_at.toDate():new Date(data.created_at||Date.now()),date=Number.isFinite(dateValue.getTime())?dateValue.toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}):"Date unavailable";
-  const type=String(data.transaction_type||"").toLowerCase(),direction=data.direction||(type.includes("credit")||type.includes("deposit")?"in":"out");
+  const type=String(data.transaction_type||"").toLowerCase(),direction=data.direction||(type.includes("deposit")?"in":"out");
   const amount=Number.isSafeInteger(data.amount_minor)?data.amount_minor/100:Number(data.amount);
-  return {id:doc.id,kind:type.includes("transfer")?"transfer":"purchase",title:String(data.description||"Demo transaction"),direction,amount,date,reference:String(data.reference||data.status||"Demo record")};
+  return {id:doc.id,kind:type.includes("transfer")?"transfer":type.includes("deposit")?"incoming":type.includes("recurring")?"recurring":"purchase",title:String(data.description||"Demo transaction"),direction,amount,date,reference:String(data.reference||data.status||"Demo record")};
  }));
  const profileRow=profileSnap.data(),workspaceData=workspaceSnap.exists?workspaceSnap.data():{};
- loadStateForUser(uid,remoteAccounts,remoteTransactions,workspaceData);loadProfileForUser(user,profileRow,workspaceData);document.body.classList.add("session-active");
+ loadStateForUser(uid,remoteAccounts,remoteTransactions,workspaceData);
+ state.journal=remoteTransactions.flatMap(transaction=>[{txid:transaction.id,date:transaction.date,account:transaction.direction==="in"?"External demo clearing":(state.accounts.find(a=>a.id===transaction.account_id)?.name||"Demo account"),side:transaction.direction==="in"?"DEBIT":"DEBIT",amount:transaction.amount},{txid:transaction.id,date:transaction.date,account:transaction.direction==="in"?(state.accounts.find(a=>a.id===transaction.account_id)?.name||"Demo account"):"Demo clearing",side:transaction.direction==="in"?"CREDIT":"CREDIT",amount:transaction.amount}]);loadProfileForUser(user,profileRow,workspaceData);document.body.classList.add("session-active");
  const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
  document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();
  document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
