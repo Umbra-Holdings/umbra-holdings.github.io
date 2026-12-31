@@ -50,7 +50,7 @@ service cloud.firestore {
       let afterAccount = getAfter(accountPath).data;
       return beforeAccount.user_id == customerId && beforeAccount.balance_minor is int
         && afterAccount.user_id == customerId
-        && afterAccount.simulated_balance == afterAccount.balance_minor / 100
+        && afterAccount.simulated_balance == afterAccount.balance_minor / 100.0
         && ((data.direction == 'out' && afterAccount.balance_minor == beforeAccount.balance_minor - data.amount_minor)
           || (data.direction == 'in' && afterAccount.balance_minor == beforeAccount.balance_minor + data.amount_minor));
     }
