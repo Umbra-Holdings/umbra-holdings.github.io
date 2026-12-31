@@ -197,6 +197,17 @@ input,select,textarea,button{max-width:100%}
  .auth-card{padding:15px}
 }
 
+
+/* Header action alignment: account creation left, sign-out right */
+.top{flex-wrap:wrap;row-gap:12px}
+.top>.brand{order:1}
+.top>.top-actions{order:2;width:100%;justify-content:space-between;align-items:center}
+@media(max-width:600px){
+ .top>.top-actions{width:100%;max-width:none;justify-content:space-between;flex-wrap:nowrap}
+ .top-actions #createAnotherAccount{margin-right:auto}
+ .top-actions #signOut{margin-left:auto;flex:0 0 38px}
+}
+
 </style>
 </head>
 <body>
