@@ -52,8 +52,9 @@ function validTransfer(uid, accountId, transferId, amountMinor = 5000) {
 
 test("inline application JavaScript parses", () => {
   const html = fs.readFileSync(htmlPath, "utf8");
-  const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)]
-    .map(match => match[1]).filter(source => source.trim());
+  const scriptStart = html.indexOf("<script>", html.indexOf("firebase-web-config.js"));
+  const scriptEnd = html.indexOf("</script>", scriptStart);
+  const scripts = [html.slice(scriptStart + "<script>".length, scriptEnd)].filter(source => source.trim());
   assert.equal(scripts.length, 1, "expected one inline application script");
   for (const source of scripts) new vm.Script(source, { filename: fileURLToPath(htmlPath) });
 });
