@@ -208,12 +208,117 @@ input,select,textarea,button{max-width:100%}
  .top-actions #signOut{margin-left:auto;flex:0 0 38px}
 }
 
+
+/* UMBRA 2069 — Midnight / champagne / white design system */
+:root{--bg:#080d1a;--panel:#111a2b;--panel2:#18243a;--line:rgba(215,190,143,.23);--muted:#aeb7c6;--text:#f8f6f0;--gold:#d8bd86;--green:#b9d8c6;--red:#e99b9b;--surface:#0c1424;--shadow:0 24px 70px rgba(0,0,0,.42)}
+html{scroll-behavior:smooth;background:#080d1a}
+body{background:radial-gradient(ellipse at 50% -20%,rgba(77,99,139,.32),transparent 48%),radial-gradient(ellipse at 100% 40%,rgba(195,164,112,.07),transparent 38%),#080d1a;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+::selection{background:rgba(216,189,134,.32);color:white}
+.shell{max-width:1240px}
+.top{padding:10px 0 18px;border-bottom:1px solid rgba(216,189,134,.17);margin-bottom:25px}
+.brand,.auth-brand{letter-spacing:.22em;font-size:12px;text-transform:uppercase}
+.brand>span,.auth-brand>span{color:#f6f2e9!important}
+.brand>span span,.auth-brand>span span{color:var(--gold)!important}
+.mark{width:43px;height:43px;border-radius:13px;border:1px solid rgba(216,189,134,.65);background:linear-gradient(145deg,#f0dfb8,#9e8252 42%,#18243a 43%,#0b1220);color:transparent;transform-style:preserve-3d;box-shadow:inset 0 1px 1px #fff8,0 7px 18px #0008,0 0 24px #d8bd8620;animation:umbraEmblem 7s ease-in-out infinite}
+.mark:before{content:"A";font-size:25px;color:#111a2b;text-shadow:0 1px 0 #fff9;transform:translateZ(9px);font-weight:900}
+.mark:after{border:1px solid #f2e4c4;transform:rotate(-32deg) translateZ(12px);box-shadow:0 0 14px #d8bd8666}
+@keyframes umbraEmblem{0%,100%{transform:perspective(500px) rotateY(-9deg) rotateX(4deg)}50%{transform:perspective(500px) rotateY(9deg) rotateX(-4deg)}}
+.panel,.auth-card{background:linear-gradient(145deg,rgba(23,34,54,.96),rgba(10,17,31,.98));border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.panel:before{background:linear-gradient(125deg,rgba(216,189,134,.055),transparent 48%)}
+.hero>.panel:first-child{background:radial-gradient(ellipse at 100% 0,rgba(216,189,134,.13),transparent 48%),linear-gradient(145deg,#1b2941,#0c1424);border-color:rgba(216,189,134,.34)}
+.eyebrow{color:#c9b995;letter-spacing:.19em;font-size:10px}
+.balance{color:#fffaf0;text-shadow:0 0 35px #d8bd8624}
+.pill{border-color:#9c835c66;color:#e8dcc4;background:#d8bd860b}
+.demo{border:1px solid #b99b6755;background:linear-gradient(100deg,#2b261e,#171d2a);color:#ead9b7;border-radius:12px;letter-spacing:.09em}
+.quick button,.secondary{border:1px solid #c5a66b55;background:linear-gradient(145deg,#202d43,#111a2a);color:#f7f2e8;border-radius:13px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.quick button:first-child,.primary{background:linear-gradient(110deg,#e4d0a6,#b99a65);color:#151a24;border:1px solid #f1dfb9;box-shadow:0 9px 28px #b99a6524}
+.quick button:hover,.secondary:hover,.menu-item:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 12px 26px #0004}
+.primary:hover{filter:brightness(1.06);transform:translateY(-2px)}
+.link{color:var(--gold)}
+.bottom{background:rgba(7,13,25,.93);border-top:1px solid #c5a66b44;box-shadow:0 -14px 40px #0005;backdrop-filter:blur(22px)}
+.bottom button.active,.bottom button[aria-current=page]{color:var(--gold)}
+.menu-item,.account{background:linear-gradient(145deg,#18253a,#0e1727);border:1px solid #c5a66b33;border-radius:17px;transition:transform .25s,border-color .25s}
+.menu-item>span,.tx-icon{color:var(--gold)}
+.side-card{background:radial-gradient(circle at 80% 10%,#d8bd8622,transparent 35%),linear-gradient(135deg,#27354b,#0b1424 78%);border-color:#d8bd8655}
+.card-chip{border-color:#e4d0a6;background:linear-gradient(135deg,#ead9b7aa,#fff2);box-shadow:0 0 20px #d8bd8633}
+.field input,.field select,.auth-form input,.auth-form select{background:#0b1423;border:1px solid #a98d5a55;color:#f8f6f0}
+.field input:focus,.field select:focus,.auth-form input:focus,.auth-form select:focus{border-color:var(--gold);box-shadow:0 0 0 3px #d8bd8622}
+.auth-gate{background:radial-gradient(ellipse at 50% -12%,#35415a88,transparent 48%),linear-gradient(145deg,#080d1a,#101a2d 65%,#080d1a);padding:28px 16px 48px}
+.auth-wrap{width:min(100%,560px);position:relative}
+.auth-brand{justify-content:center;margin:0 auto 18px}
+.auth-card{padding:28px;border-color:#d8bd8644;backdrop-filter:blur(16px)}
+.auth-card h1{font-size:clamp(27px,5vw,38px);letter-spacing:-.045em;color:#fffaf0}
+.auth-card p,.auth-legal{color:#bdc5d1}
+.auth-tabs button{background:#0b1423;border:1px solid #b99a6544;color:#d9d4c8}
+.auth-tabs button.active{border-color:var(--gold);color:var(--gold);background:#d8bd8616}
+.auth-warning{border-color:#b99a6555;background:#b99a6512;color:#e8d9bc}
+.auth-foot{color:#a8adba;letter-spacing:.12em}
+.profile{background:linear-gradient(145deg,#dfcda7,#a88b5b);color:#111827;border:1px solid #f1dfb9}
+.future-stage{position:relative;min-height:340px;margin:0 0 20px;padding:26px 28px 22px;border:1px solid #d8bd8640;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 76% 45%,#9e8a5b25,transparent 40%),linear-gradient(115deg,#111d32,#0a1221 65%,#1c2637);box-shadow:0 22px 60px #0005}
+.future-copy{position:relative;z-index:3;max-width:55%}
+.future-title{font-size:clamp(30px,5vw,51px);font-weight:500;line-height:1.02;letter-spacing:-.055em;margin:18px 0 12px}
+.future-title em{font-family:Georgia,serif;font-weight:400;color:var(--gold)}
+.future-copy p{color:#c2c8d1;font-size:13px;max-width:290px;line-height:1.7}
+.future-coordinates{margin-top:27px;color:#cdb98f;font:9px ui-monospace,monospace;letter-spacing:.12em}
+.future-coordinates span{display:block;color:#8995a8;margin-top:6px}
+.future-orb{position:absolute;right:10%;top:22px;width:245px;height:245px;border-radius:50%;z-index:2;filter:drop-shadow(0 0 25px #d8bd8630)}
+.orb-core{position:absolute;inset:17px;border-radius:50%;background:radial-gradient(circle at 34% 27%,#d7c6a8 0,#a9a28d 3%,#40546a 17%,#172b43 47%,#081323 74%);box-shadow:inset -22px -12px 32px #020813,inset 9px 4px 25px #f0dfb833,0 0 0 1px #e0c68c66;overflow:hidden}
+.orb-core:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 11px,#d9c69a19 12px 13px),repeating-linear-gradient(90deg,transparent 0 19px,#d9c69a18 20px 21px);border-radius:50%;transform:rotate(-18deg)}
+.orb-core:after{content:"";position:absolute;inset:12% -25%;border:1px solid #e6d3a655;border-radius:50%;transform:rotate(-25deg);box-shadow:0 0 24px #d8bd8622}
+.orbit{position:absolute;inset:0;border:1px solid #d8bd8670;border-radius:50%;transform:rotate(-28deg) scaleY(.38)}
+.orbit-a{animation:orbitSpin 18s linear infinite}.orbit-b{inset:28px -15px;transform:rotate(52deg) scaleY(.62);border-color:#f4e8cc55;animation:orbitSpin 23s linear infinite reverse}.orbit-c{inset:-9px 18px;transform:rotate(78deg) scaleY(.82);border-color:#d8bd8633}
+@keyframes orbitSpin{to{rotate:360deg}}
+.orb-node,.world-pin{position:absolute;width:7px;height:7px;background:#f2dfb5;border-radius:50%;box-shadow:0 0 12px #f2dfb5}
+.node-a{top:44px;right:42px}.node-b{bottom:54px;left:30px}.node-c{top:50%;left:0}
+.future-city{position:absolute;right:0;bottom:0;width:53%;height:78px;display:flex;align-items:end;gap:5px;opacity:.55;z-index:1}
+.future-city i{display:block;flex:1;border:1px solid #b99a6540;border-bottom:0;background:linear-gradient(180deg,#d8bd861b,#d8bd8604);height:45%;clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.future-city i:nth-child(2){height:75%}.future-city i:nth-child(3){height:58%}.future-city i:nth-child(4){height:100%;clip-path:polygon(48% 0,54% 0,54% 12%,100% 100%,0 100%)}.future-city i:nth-child(5){height:64%}.future-city i:nth-child(6){height:84%}.future-city i:nth-child(7){height:51%}.future-city i:nth-child(8){height:69%}
+.future-index{position:absolute;bottom:15px;left:28px;right:28px;display:flex;justify-content:space-between;gap:10px;color:#8d99aa;font:8px ui-monospace,monospace;letter-spacing:.14em;z-index:4}
+.command-stage{margin:18px 0 22px;padding:24px;border:1px solid #c6a76d44;border-radius:22px;background:linear-gradient(135deg,#111c30,#0a1220 68%,#182336);box-shadow:0 22px 65px #0004;overflow:hidden}
+.command-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}
+.command-heading h2{font-size:clamp(22px,4vw,31px);letter-spacing:-.04em;margin:7px 0 4px}.command-heading p{margin:0;color:#aab4c3;font-size:12px}
+.gold-dot{color:var(--gold)}.command-status{white-space:nowrap;border:1px solid #d8bd8640;border-radius:30px;padding:7px 10px;color:#e4d6b9;font:8px ui-monospace,monospace;letter-spacing:.1em}
+.command-status i{display:inline-block;width:6px;height:6px;background:#d8bd86;border-radius:50%;margin-right:6px;box-shadow:0 0 10px #d8bd86}
+.command-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:14px}
+.world-panel,.insight-panel{border:1px solid #d8bd8633;border-radius:17px;background:#080f1d88;padding:16px;min-width:0;overflow:hidden}
+.world-label{display:flex;justify-content:space-between;gap:8px;color:#bca77d;font:8px ui-monospace,monospace;letter-spacing:.12em}
+.world-label b{color:#8794a8;font-weight:500}
+.world-orb{height:190px;position:relative;display:grid;place-items:center}
+.world-sphere{width:144px;height:144px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#d7c8a9 0,#8b927e 5%,#3c5265 22%,#172e46 57%,#081323 76%);box-shadow:inset -19px -12px 25px #020712,0 0 25px #d8bd8628,0 0 0 1px #d8bd8666;position:relative}
+.world-sphere:before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(0deg,transparent 0 10px,#d8bd8622 11px 12px),repeating-linear-gradient(90deg,transparent 0 15px,#d8bd8619 16px 17px);transform:rotate(-15deg)}
+.world-ring{position:absolute;width:195px;height:65px;border:1px solid #d8bd8670;border-radius:50%;transform:rotate(-22deg);animation:orbitSpin 20s linear infinite}
+.ring-two{transform:rotate(48deg);width:205px;height:88px;animation-duration:26s;animation-direction:reverse}
+.world-caption b,.world-caption small{display:block}.world-caption b{font-size:12px;color:#eee7d9}.world-caption small{font-size:9px;color:#8f9bad;margin-top:4px}
+.insight-total{display:flex;align-items:baseline;gap:10px;margin:18px 0 10px;flex-wrap:wrap}
+.insight-total small{width:100%;font:8px ui-monospace,monospace;color:#9faabb;letter-spacing:.12em}
+.insight-total strong{font-size:33px;font-weight:500;color:#f5e8ce;letter-spacing:-.04em}.insight-total span{font-size:9px;color:#8e9aac}
+.chart-tools{display:flex;gap:6px}.chart-range{border:1px solid #c4a56c44;background:#111d30;color:#aeb7c6;padding:5px 11px;border-radius:7px;font-size:9px}.chart-range.active{background:#d8bd8622;color:#f2dfb5;border-color:#d8bd8699}
+.insight-chart{width:100%;height:112px;margin-top:8px;overflow:visible}.chart-area{fill:url(#chartFill)}.chart-line{fill:none;stroke:#e0c58e;stroke-width:2.5;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px #d8bd8666)}
+.chart-foot{display:flex;justify-content:space-between;gap:8px;color:#8d9aab;font:8px ui-monospace,monospace;letter-spacing:.08em}
+.command-foot{display:flex;justify-content:space-between;gap:10px;margin-top:17px;color:#9a8a6b;font:8px ui-monospace,monospace;letter-spacing:.14em}
+.future-pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 24px}
+.future-pillars>div{padding:15px;border:1px solid #d8bd862b;border-radius:14px;background:linear-gradient(145deg,#17243a,#0c1525)}
+.future-pillars span,.future-pillars b,.future-pillars small{display:block}.future-pillars span{color:#c4a875;font:9px ui-monospace,monospace;margin-bottom:12px}.future-pillars b{font-size:12px;color:#eee8dc}.future-pillars small{font-size:10px;color:#9ca8b8;margin-top:5px;line-height:1.5}
+.reveal-on-scroll{opacity:0;transform:translateY(18px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.reveal-on-scroll.is-visible{opacity:1;transform:translateY(0)}
+@media(max-width:720px){.future-stage{min-height:380px;padding:22px 18px}.future-copy{max-width:100%}.future-orb{width:178px;height:178px;right:7%;top:165px;opacity:.85}.orb-core{inset:13px}.future-city{width:100%;height:55px}.future-index{left:18px;right:18px;bottom:12px;font-size:7px}.command-stage{padding:17px}.command-grid{grid-template-columns:1fr}.world-orb{height:160px}.world-sphere{width:125px;height:125px}.future-pillars{grid-template-columns:1fr}.command-heading{display:block}.command-status{display:inline-block;margin-top:12px}.command-foot{font-size:7px}}
+@media(max-width:390px){.future-stage{min-height:365px}.future-orb{top:180px;width:150px;height:150px;right:4%}.future-title{font-size:32px}.future-coordinates{margin-top:18px}.world-label{font-size:7px}.command-stage{padding:13px}.chart-foot{font-size:7px}}
+@media(prefers-reduced-motion:reduce){.mark,.orbit,.world-ring{animation:none!important}.reveal-on-scroll{opacity:1;transform:none;transition:none}}
+
 </style>
 </head>
 <body>
 <section id="authGate" class="auth-gate" aria-label="UMBRA secure access demo">
  <div class="auth-wrap">
   <div class="auth-brand"><div class="mark">U</div><span>UMBRA <span style="color:var(--gold)">FINANCIAL BANKING</span></span></div>
+  
+<div class="future-stage" aria-label="Illustrated global network concept">
+ <div class="future-copy"><div class="eyebrow">UMBRA 2069 / GLOBAL INTELLIGENCE</div><div class="future-title">A wider view<br><em>of possibility.</em></div><p>One connected perspective. A more considered way forward.</p><div class="future-coordinates">51°30'26.4"N &nbsp; 00°07'39.0"W <span>GLOBAL NETWORK CONCEPT</span></div></div>
+ <div class="future-orb" aria-hidden="true"><div class="orb-core"></div><i class="orbit orbit-a"></i><i class="orbit orbit-b"></i><i class="orbit orbit-c"></i><span class="orb-node node-a"></span><span class="orb-node node-b"></span><span class="orb-node node-c"></span></div>
+ <div class="future-city" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+ <div class="future-index"><span>01 / 04</span><span>STRATEGY · TECHNOLOGY · GLOBAL PERSPECTIVE</span></div>
+</div>
+
   <div class="auth-card">
    <div class="eyebrow">Customer access · Prototype</div>
    <h1 id="authTitle">Welcome back</h1>
@@ -263,6 +368,17 @@ input,select,textarea,button{max-width:100%}
 <div id="workspaceStatus" class="notice" role="status" aria-live="polite" style="display:none;padding:10px 12px;border:1px solid #806a3f;border-radius:10px;margin:0 0 14px"></div>
 <main><h1 class="visually-hidden">UMBRA FINANCIAL BANKING demonstration app</h1>
 <section id="home" class="view active">
+
+<div class="command-stage reveal-on-scroll">
+ <div class="command-heading"><div><div class="eyebrow">UMBRA / PRIVATE DIGITAL ENVIRONMENT</div><h2>Command centre<span class="gold-dot">.</span></h2><p>A clear view across your demonstration workspace.</p></div><span class="command-status"><i></i> DEMO ENVIRONMENT</span></div>
+ <div class="command-grid">
+  <div class="world-panel"><div class="world-label"><span>GLOBAL CONNECTIVITY</span><b>01 — WORLD VIEW</b></div><div class="world-orb"><div class="world-sphere"></div><i class="world-ring ring-one"></i><i class="world-ring ring-two"></i><span class="world-pin pin-one"></span><span class="world-pin pin-two"></span><span class="world-pin pin-three"></span></div><div class="world-caption"><b>One world. Connected perspective.</b><small>Illustrative visual · No offices or live network represented</small></div></div>
+  <div class="insight-panel"><div class="world-label"><span>FINANCIAL OVERVIEW</span><b>02 — SYNTHETIC DATA</b></div><div class="insight-total"><small>DEMO ACTIVITY INDEX</small><strong>74.8</strong><span>Illustrative index · Not a market quote</span></div><div class="chart-tools"><button class="chart-range active" data-range="day" type="button">1D</button><button class="chart-range" data-range="week" type="button">1W</button><button class="chart-range" data-range="month" type="button">1M</button><button class="chart-range" data-range="year" type="button">1Y</button></div><svg class="insight-chart" viewBox="0 0 520 150" role="img" aria-label="Illustrative synthetic activity line chart"><defs><linearGradient id="chartFill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#D8BD86" stop-opacity=".3"/><stop offset="1" stop-color="#D8BD86" stop-opacity="0"/></linearGradient></defs><path class="chart-area" d="M0 112 C35 108 42 80 76 88 S126 112 158 76 S212 94 246 58 S294 75 328 48 S380 67 412 30 S470 45 520 12 L520 150 L0 150Z"/><path class="chart-line" d="M0 112 C35 108 42 80 76 88 S126 112 158 76 S212 94 246 58 S294 75 328 48 S380 67 412 30 S470 45 520 12"/></svg><div class="chart-foot"><span id="chartPeriod">DEMO ACTIVITY · TODAY</span><span>NON-LIVE / SYNTHETIC</span></div></div>
+ </div>
+ <div class="command-foot"><span>PRECISION IN EVERY DETAIL</span><span>THE DEEPEST CORE OF CAPITAL.</span></div>
+</div>
+<div class="future-pillars reveal-on-scroll"><div><span>01</span><b>Next-generation banking</b><small>Designed around clarity and control.</small></div><div><span>02</span><b>Intelligent command</b><small>Useful information, thoughtfully arranged.</small></div><div><span>03</span><b>Global perspective</b><small>Connected thinking across borders.</small></div></div>
+
 <div class="hero">
 <div class="panel">
 <div class="balance-row"><div class="eyebrow">Total demo balance</div><span class="pill">● Demo account</span></div>
@@ -467,7 +583,12 @@ input,select,textarea,button{max-width:100%}
 </main>
 </div>
 <nav class="bottom" aria-label="Main navigation"><button class="active" data-go="home" aria-current="page"><span>⌂</span>Home</button><button data-go="menu"><span>☰</span>Menu</button></nav>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* UMBRA 2069: accessible cinematic reveals and synthetic chart controls */
+(()=>{const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;const items=document.querySelectorAll('.reveal-on-scroll');if(!reduced&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12});items.forEach(item=>observer.observe(item))}else{items.forEach(item=>item.classList.add('is-visible'))}
+const paths={day:'M0 112 C35 108 42 80 76 88 S126 112 158 76 S212 94 246 58 S294 75 328 48 S380 67 412 30 S470 45 520 12',week:'M0 92 C40 70 56 106 94 83 S144 44 182 72 S228 35 266 58 S312 90 350 48 S402 62 440 28 S488 44 520 20',month:'M0 120 C38 118 56 90 88 102 S130 76 166 82 S214 34 250 64 S292 40 330 52 S376 20 412 42 S468 18 520 10',year:'M0 130 C40 114 52 122 88 98 S130 110 166 78 S210 92 250 58 S290 70 330 40 S370 58 412 24 S470 36 520 8'};const labels={day:'DEMO ACTIVITY · TODAY',week:'DEMO ACTIVITY · 7 DAYS',month:'DEMO ACTIVITY · 30 DAYS',year:'DEMO ACTIVITY · 12 MONTHS'};document.querySelectorAll('.chart-range').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.chart-range').forEach(b=>b.classList.toggle('active',b===button));const line=document.querySelector('.chart-line');const area=document.querySelector('.chart-area');const path=paths[button.dataset.range]||paths.day;if(line)line.setAttribute('d',path);if(area)area.setAttribute('d',path+' L520 150 L0 150Z');const label=document.getElementById('chartPeriod');if(label)label.textContent=labels[button.dataset.range]||labels.day}))})();
+
+</script>
 <script>
 const SUPABASE_URL="https://dlzetcuuflxcsccjsgkz.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_auENt0nupAv2-n6MnzCooQ_IjjgChF-";
