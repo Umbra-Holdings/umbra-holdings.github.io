@@ -392,6 +392,7 @@ const firebaseReady=!!(window.umbraFirebase&&window.umbraFirebase.auth&&window.u
 const firebaseAuth=firebaseReady?window.umbraFirebase.auth:null;
 const firebaseDb=firebaseReady?window.umbraFirebase.db:null;
 const firebasePersistenceReady=firebaseReady?firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL):Promise.reject(new Error("Firebase configuration did not load."));
+const firebaseActionSettings={url:window.location.origin+window.location.pathname,handleCodeInApp:false};
 let passwordResetCode=null;
 const initialAccounts=[{id:"current",name:"Current account",number:"•• 4821",balance:2450.75},{id:"savings",name:"Savings pot",number:"•• 1906",balance:5200.00},{id:"spaces",name:"Everyday pot",number:"•• 7732",balance:385.40}];
 const money=n=>new Intl.NumberFormat("en-GB",{style:"currency",currency:"GBP"}).format(n);
@@ -675,7 +676,7 @@ document.getElementById("resendConfirmationForm").addEventListener("submit",asyn
  const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Checking account and sending a verification email…");
  try{const credential=await firebaseAuth.signInWithEmailAndPassword(email,password);
   if(credential.user.emailVerified){await firebaseAuth.signOut();throw new Error("This email address is already verified. You can sign in normally.");}
-  await credential.user.sendEmailVerification();await firebaseAuth.signOut();
+  await credential.user.sendEmailVerification(firebaseActionSettings);await firebaseAuth.signOut();
   showAuthMessage("A verification email has been requested. Check your inbox and spam folder.");
  }catch(error){try{if(firebaseAuth.currentUser)await firebaseAuth.signOut()}catch(_){}showAuthMessage(friendlyAuthError(error,"resend the verification email"));}
  finally{button.disabled=false;}
@@ -683,7 +684,7 @@ document.getElementById("resendConfirmationForm").addEventListener("submit",asyn
 document.getElementById("resetPasswordForm").addEventListener("submit",async e=>{
  e.preventDefault();const email=document.getElementById("resetEmail").value.trim();if(!email||!firebaseAuth)return;
  const button=e.currentTarget.querySelector("button[type=submit]");button.disabled=true;showAuthMessage("Requesting a password reset…");
- try{await firebaseAuth.sendPasswordResetEmail(email);showAuthMessage("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");}
+ try{await firebaseAuth.sendPasswordResetEmail(email,firebaseActionSettings);showAuthMessage("If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.");}
  catch(error){showAuthMessage(friendlyAuthError(error,"request a password reset"));}
  finally{button.disabled=false;}
 });
@@ -745,7 +746,7 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  try{
   await firebasePersistenceReady;const credential=await firebaseAuth.signInWithEmailAndPassword(email,password),user=credential.user;
   if(!user)throw new Error("Firebase returned no customer session.");
-  if(!user.emailVerified){await user.sendEmailVerification();await firebaseAuth.signOut();showAuthMessage("Please verify your email before entering the demo workspace. A verification email has been requested.");return;}
+  if(!user.emailVerified){await user.sendEmailVerification(firebaseActionSettings);await firebaseAuth.signOut();showAuthMessage("Please verify your email before entering the demo workspace. A verification email has been requested.");return;}
   document.getElementById("loginPass").value="";await activateFirebaseUser(user);
  }catch(error){showAuthMessage(friendlyAuthError(error,"sign in"));}
  finally{button.disabled=false;}
@@ -765,7 +766,7 @@ document.getElementById("registerForm").addEventListener("submit",async e=>{
   await firebaseDb.collection("customers").doc(user.uid).set({full_name:profile.name,email:profile.email},{merge:false});
   profileDetails={name:profile.name,email:profile.email,type:profile.type,country:"United Kingdom",businessName:profile.businessName,dob:"",address:""};
   localStorage.setItem(userStorageKey(demoProfileKey,user.uid),JSON.stringify(profileDetails));
-  await user.sendEmailVerification();await firebaseAuth.signOut();
+  await user.sendEmailVerification(firebaseActionSettings);await firebaseAuth.signOut();
   document.getElementById("registerPass").value="";document.getElementById("loginEmail").value=profile.email;
   setAuthMode("login");showAuthMessage("Your demo login has been created. Open the Firebase verification email, then sign in. Email verification is required before entering the workspace.");
  }catch(error){showAuthMessage(friendlyAuthError(error,"create your demo login"));}
