@@ -5,7 +5,7 @@ import path from "node:path";
 import { after, before, test } from "node:test";
 import { chromium } from "playwright";
 
-const root = path.resolve(new URL("../../", import.meta.url).pathname);
+const root = path.resolve(new URL("../../../", import.meta.url).pathname);
 const configText = fs.readFileSync(path.join(root, "migration/firebase/firebase-web-config.js"), "utf8");
 const apiKey = configText.match(/apiKey:\s*"([^"]+)"/)?.[1];
 let server, browser, origin;
