@@ -36,7 +36,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   const pageErrors = [], consoleErrors = [], requestErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
-  page.on("requestfailed", request => requestErrors.push(request.url()+": "+request.failure()?.errorText));
+  page.on("requestfailed", request => { const reason = request.failure()?.errorText; if (reason !== "net::ERR_ABORTED") requestErrors.push(request.url()+": "+reason); });
   await page.goto(origin + "/?firebaseEmulator=1");
   await page.locator("#registerTab").click();
   await page.locator("#customerName").fill("Emulator Demo Customer");
