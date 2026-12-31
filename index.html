@@ -409,7 +409,6 @@ function prepareState(candidate){
  return x;
 }
 let state=prepareState(null);
-function userStorageKey(base,userId=activeUserId){return base+":"+(userId||"anonymous");}
 async function seedDemoAccounts(uid){
  const customerRef=firebaseDb.collection("customers").doc(uid);
  const refs=initialAccounts.map(account=>customerRef.collection("accounts").doc(account.id));
@@ -422,10 +421,9 @@ async function seedDemoAccounts(uid){
   });
  });
 }
-function loadStateForUser(userId,remoteAccounts,remoteTransactions){
+function loadStateForUser(userId,remoteAccounts,remoteTransactions,workspaceData={}){
  activeUserId=userId;
- let stored=null;try{stored=JSON.parse(localStorage.getItem(userStorageKey("umbraMoneyDemoV1",userId))||"null")}catch(e){}
- state=prepareState(stored);
+ state=prepareState({...createDefaultState(),...workspaceData,accounts:initialAccounts.map(x=>({...x})),transactions:remoteTransactions,journal:[]});
  const byKey=new Map();
  remoteAccounts.forEach(account=>{
   const name=String(account.account_name||"").trim().toLowerCase();
@@ -437,13 +435,21 @@ function loadStateForUser(userId,remoteAccounts,remoteTransactions){
  state.accounts=initialAccounts.map(template=>{
   const account=byKey.get(template.id);
   const balanceMinor=Number.isSafeInteger(account.balance_minor)?account.balance_minor:Math.round(Number(account.simulated_balance)*100);
-  if(!account.id||!Number.isSafeInteger(balanceMinor)||balanceMinor<0)throw new Error("A Firebase demo account has an invalid balance or identifier.");
+  if(account.id!==template.id||!Number.isSafeInteger(balanceMinor)||balanceMinor<0)throw new Error("A Firebase demo account has an invalid balance or identifier.");
   return {...template,firestoreId:account.id,name:String(account.account_name||template.name),balance:balanceMinor/100};
  });
- const localTransactions=Array.isArray(state.transactions)?state.transactions:[];
- const remoteIds=new Set(remoteTransactions.map(transaction=>transaction.id));
- state.transactions=[...remoteTransactions,...localTransactions.filter(transaction=>!remoteIds.has(transaction.id))];
-}let storageAvailable=true;function save(){if(!activeUserId)return;try{localStorage.setItem(userStorageKey("umbraMoneyDemoV1"),JSON.stringify(state));storageAvailable=true}catch(e){storageAvailable=false;const m=document.getElementById("requestMessage");if(m)m.textContent="Browser storage unavailable. Demo changes may be lost after reload.";}}
+}
+let saveQueue=Promise.resolve();
+function save(){
+ if(!activeUserId||!firebaseDb)return Promise.resolve(false);
+ const uid=activeUserId,payload={paymentRequests:state.paymentRequests||[],friends:state.friends||[],bills:state.bills||[],subscriptions:state.subscriptions||[],cardFrozen:!!state.cardFrozen,profileDetails,profileDocuments,updated_at:firebase.firestore.FieldValue.serverTimestamp()};
+ saveQueue=saveQueue.catch(()=>{}).then(()=>firebaseDb.collection("customers").doc(uid).collection("workspace").doc("state").set(payload,{merge:true})).then(()=>true).catch(error=>{
+  const m=document.getElementById("requestMessage")||document.getElementById("profileSaveMessage");
+  if(m)m.textContent="Firebase could not save this demo information: "+friendlyAuthError(error,"save demo data");
+  return false;
+ });
+ return saveQueue;
+}
 function total(){return state.accounts.reduce((s,a)=>s+a.balance,0)}
 function renderAccounts(target){document.getElementById(target).innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+a.number+'</span></div><strong>'+money(a.balance)+'</strong><small>'+a.name+'</small></div></div>').join("")}
 function txHtml(t){return '<div class="tx"><div class="tx-icon">'+(t.kind==="transfer"?"↗":"↻")+'</div><div class="tx-main"><b>'+safe(t.title)+'</b><small>'+safe(t.date)+' · '+safe(t.reference||"Demo transfer")+'</small></div><div class="amount '+(t.direction==="in"?"positive":"")+'">'+(t.direction==="in"?"+":"−")+money(t.amount)+'</div></div>'}
