@@ -43,8 +43,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await page.locator("#customerEmail").fill(email);
   await page.locator("#registerPass").fill(password);
   await page.locator('#registerForm button[type="submit"]').click();
-  try{await page.waitForFunction(() => !String(document.querySelector("#authMessage")?.textContent||"").startsWith("Creating or safely resuming"), null, { timeout: 20000 });}
-  catch(error){const state=await page.evaluate(()=>({message:document.querySelector("#authMessage")?.textContent,ready:!!window.umbraFirebase,formValid:document.querySelector("#registerForm")?.checkValidity()}));throw new Error("Registration did not complete: "+JSON.stringify(state)+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));}
+  await page.locator("#loginEmail").waitFor({ state: "visible", timeout: 20000 });
   const registrationMessage = await page.locator("#authMessage").innerText();
   assert.match(registrationMessage, /ready|verify.*email/i, "registration should create or resume the Firebase customer: "+registrationMessage+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));
   const signInResponse = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${apiKey}`, {
