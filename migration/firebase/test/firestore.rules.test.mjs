@@ -63,7 +63,7 @@ async function commitOperation(db, uid, accountId, id, { type = "purchase", dire
     assert.equal(operationSnapshot.exists(), false);
     const current = accountSnapshot.data().balance_minor;
     const next = direction === "in" ? current + amountMinor : current - amountMinor;
-    transaction.update(accountRef, { balance_minor: next, last_operation_id: id });
+    transaction.update(accountRef, { balance_minor: next, simulated_balance: next / 100, last_operation_id: id });
     transaction.set(opRef, operation(uid, accountId, id, { type, direction, amountMinor, extra }));
   });
 }
@@ -134,6 +134,7 @@ test("atomic simulated transfer debit and transaction are allowed", async () => 
   await commitOperation(db, "user-a", "current", "transfer-1", { type: "transfer" });
   const account = (await getDoc(doc(db, accountPath("user-a")))).data();
   assert.equal(account.balance_minor, 240075);
+  assert.equal(account.simulated_balance, 2400.75);
   assert.equal(account.last_operation_id, "transfer-1");
   assert.equal((await getDoc(doc(db, operationPath("user-a", "current", "transfer-1")))).data().amount_minor, 5000);
   await assertFails(setDoc(doc(db, operationPath("user-a", "current", "transfer-1")), operation("user-a", "current", "transfer-1", { type: "transfer" })));

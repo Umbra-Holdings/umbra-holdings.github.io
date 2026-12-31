@@ -475,7 +475,7 @@ async function recordDemoOperation(account,type,direction,amountMinor,descriptio
   const next=direction==="in"?balanceMinor+amountMinor:balanceMinor-amountMinor;
   if(next<0)throw new Error("Insufficient Firebase demo balance.");
   if(next>1000000000)throw new Error("The demo account balance limit would be exceeded.");
-  transaction.update(accountRef,{balance_minor:next,last_operation_id:operationId});
+  transaction.update(accountRef,{balance_minor:next,simulated_balance:next/100,last_operation_id:operationId});
   transaction.set(operationRef,{account_id:accountId,user_id:activeUserId,transaction_type:type,direction,amount_minor:amountMinor,amount:amountMinor/100,currency:"GBP",status:"simulated",description:String(description).slice(0,120),reference:String(reference||"").slice(0,80),operation_id:operationId,created_at:firebase.firestore.FieldValue.serverTimestamp(),...extra.fields});
   return {duplicate:false,balanceMinor:next};
  });
