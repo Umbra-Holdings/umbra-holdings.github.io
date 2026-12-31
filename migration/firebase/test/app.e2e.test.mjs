@@ -51,9 +51,12 @@ test("browser registration, verification gate, Firebase records, activities, ref
   const codes = await codesResponse.json();
   const verification = codes.oobCodes.find(code => code.email === email && code.requestType === "VERIFY_EMAIL");
   assert.ok(verification?.oobLink, "registration requested an email verification link");
-  await page.goto(verification.oobLink);
-  await page.getByText(/successfully verified/i).waitFor({ timeout: 10000 });
-  await page.goto(origin + "/?firebaseEmulator=1");
+  const verifyResponse = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:update?key=${apiKey}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ oobCode: verification.oobCode })
+  });
+  assert.equal(verifyResponse.ok, true, "generated verification code completes email verification");
+  assert.equal((await verifyResponse.json()).emailVerified, true, "Auth Emulator marks the account verified");
 
   await page.locator("#loginEmail").fill(email);
   await page.locator("#loginPass").fill(password);
