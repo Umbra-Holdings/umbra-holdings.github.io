@@ -77,7 +77,7 @@ test("profile rejects mismatched email and protected-field changes", async () =>
   }));
   await seed();
   await assertSucceeds(updateDoc(doc(db, profilePath("user-a")), { full_name: "Renamed Demo" }));
-  await assertFails(updateDoc(doc(db, profilePath("user-a")), { migrated_from: "attacker" }));
+  await assertFails(updateDoc(doc(db, profilePath("user-a")), { role: "admin" }));
 });
 
 test("customer reads are isolated from other customer profiles and accounts", async () => {
