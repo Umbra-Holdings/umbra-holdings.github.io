@@ -15,11 +15,16 @@ const UMBRA_FIREBASE_CONFIG = Object.freeze({
 // Static-site compatible Firebase v10 compat bootstrap.
 // This file is staged for the migration branch; it does not switch the live app.
 (function () {
+  const emulatorMode = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    && new URLSearchParams(window.location.search).get("firebaseEmulator") === "1";
+  const appConfig = emulatorMode
+    ? Object.freeze({ ...UMBRA_FIREBASE_CONFIG, projectId: "demo-umbra-financial-banking" })
+    : UMBRA_FIREBASE_CONFIG;
   if (!window.firebase) {
     console.error("Firebase SDK has not been loaded. Load the Firebase app/auth/firestore compat SDKs first.");
     return;
   }
-  if (!firebase.apps.length) firebase.initializeApp(UMBRA_FIREBASE_CONFIG);
+  if (!firebase.apps.length) firebase.initializeApp(appConfig);
   window.umbraFirebase = Object.freeze({
     app: firebase.app(),
     auth: firebase.auth(),
