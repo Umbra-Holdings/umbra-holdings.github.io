@@ -409,6 +409,11 @@ function prepareState(candidate){
  return x;
 }
 let state=prepareState(null);
+async function ensureCustomerRecords(user,profile){
+ const customerRef=firebaseDb.collection("customers").doc(user.uid);
+ await customerRef.set({full_name:profile.name,email:user.email||profile.email,customer_type:profile.type||"personal",business_name:profile.businessName||"",country:profile.country||"United Kingdom",dob:profile.dob||"",address:profile.address||""},{merge:true});
+ await seedDemoAccounts(user.uid);
+}
 async function seedDemoAccounts(uid){
  const customerRef=firebaseDb.collection("customers").doc(uid);
  const refs=initialAccounts.map(account=>customerRef.collection("accounts").doc(account.id));
@@ -860,26 +865,34 @@ document.getElementById("loginForm").addEventListener("submit",async e=>{
  finally{button.disabled=false;}
 });
 document.getElementById("registerForm").addEventListener("submit",async e=>{
- e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim().toLowerCase(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim()};
+ e.preventDefault();const profile={name:document.getElementById("customerName").value.trim(),email:document.getElementById("customerEmail").value.trim().toLowerCase(),type:document.getElementById("customerType").value,businessName:document.getElementById("businessName").value.trim(),country:"United Kingdom",dob:"",address:""};
  const password=document.getElementById("registerPass").value;
  if(!profile.name){showAuthMessage("Enter your full name or demo display name.");return}
- if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(profile.email)){showAuthMessage("Enter a valid email address.");return}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(profile.email)){showAuthMessage("Enter a valid email address.");return}
  if(password.length<8){showAuthMessage("Use a password with at least 8 characters.");return}
  if(profile.type==="business"&&!profile.businessName){showAuthMessage("Enter a fictional business display name.");return}
  if(!firebaseReady){showAuthMessage("Firebase could not be initialised. Refresh the page and try again.");return}
- const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating your secure demo login…");
+ const button=document.querySelector("#registerForm button[type=submit]");button.disabled=true;showAuthMessage("Creating or safely resuming your Firebase demo account…");
+ let user=null;
  try{
-  await firebasePersistenceReady;const credential=await firebaseAuth.createUserWithEmailAndPassword(profile.email,password),user=credential.user;
+  await firebasePersistenceReady;
+  try{user=(await firebaseAuth.createUserWithEmailAndPassword(profile.email,password)).user;}
+  catch(createError){
+   if(createError?.code!=="auth/email-already-in-use")throw createError;
+   user=(await firebaseAuth.signInWithEmailAndPassword(profile.email,password)).user;
+  }
   await user.updateProfile({displayName:profile.name});
-  await firebaseDb.collection("customers").doc(user.uid).set({full_name:profile.name,email:profile.email},{merge:false});
-  await seedDemoAccounts(user.uid);
-  profileDetails={name:profile.name,email:profile.email,type:profile.type,country:"United Kingdom",businessName:profile.businessName,dob:"",address:""};
-  localStorage.setItem(userStorageKey(demoProfileKey,user.uid),JSON.stringify(profileDetails));
-  await user.sendEmailVerification(firebaseActionSettings);await firebaseAuth.signOut();
+  await ensureCustomerRecords(user,profile);
+  profileDetails={name:profile.name,email:profile.email,type:profile.type,country:profile.country,businessName:profile.businessName,dob:"",address:""};
+  await save();
+  if(!user.emailVerified)await user.sendEmailVerification(firebaseActionSettings);
+  await firebaseAuth.signOut();
   document.getElementById("registerPass").value="";document.getElementById("loginEmail").value=profile.email;
-  setAuthMode("login");showAuthMessage("Your demo login has been created. Open the Firebase verification email, then sign in. Email verification is required before entering the workspace.");
- }catch(error){showAuthMessage(friendlyAuthError(error,"create your demo login"));}
- finally{button.disabled=false;}
+  setAuthMode("login");showAuthMessage(user.emailVerified?"Your Firebase demo account is ready. Sign in to continue.":"Your Firebase demo account and fictional accounts are ready. Verify the email before signing in. If setup was interrupted, submit registration again with the same email and password to safely finish it.");
+ }catch(error){
+  if(firebaseAuth.currentUser)try{await firebaseAuth.signOut()}catch(_){}
+  showAuthMessage("Firebase registration setup did not finish: "+friendlyAuthError(error,"create your demo account")+". Retry with the same email and password; setup is safe to resume.");
+ }finally{button.disabled=false;}
 });
 document.getElementById("createAnotherAccount").addEventListener("click",async()=>{
  if(!firebaseAuth){document.body.classList.remove("session-active");setAuthMode("register");showAuthMessage("Firebase connection unavailable. Refresh and try again.");return}
