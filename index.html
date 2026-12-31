@@ -307,6 +307,16 @@ body{background:radial-gradient(ellipse at 50% -20%,rgba(77,99,139,.32),transpar
 
 
 .activity-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.activity-filters .field input,.activity-filters .field select{width:100%;min-width:0}.notification-row{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid #29384e}.notification-row:last-child{border:0}.notification-dot{width:9px;height:9px;flex:0 0 9px;margin-top:6px;border-radius:50%;background:#55D6E8}.notification-row.is-read .notification-dot{background:#526174}.notification-copy{flex:1;min-width:0}.notification-copy p{margin:4px 0;color:#c3cede;font-size:13px}.notification-copy small{color:var(--muted);font-size:11px}.notification-row .secondary{font-size:11px;padding:8px}.goal-card{padding:16px 0;border-bottom:1px solid #29384e}.goal-card:last-child{border:0}.goal-track,.analytics-track{height:9px;background:#25344a;border-radius:20px;overflow:hidden;margin-top:12px}.goal-track span,.analytics-track i{display:block;height:100%;background:linear-gradient(90deg,#397BEA,#55D6E8);border-radius:20px}.analytics-bar-row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;align-items:center;gap:10px;margin:14px 0;font-size:12px}.analytics-bar-row b{white-space:nowrap}.analytics-track{margin:0;height:12px}.analytics-track i{min-width:2px}.menu-item .pill{font-size:10px;padding:3px 7px;vertical-align:middle}@media(max-width:520px){.activity-filters{grid-template-columns:1fr}.notification-row{flex-wrap:wrap}.notification-row .secondary{margin-left:20px}.analytics-bar-row{grid-template-columns:72px minmax(0,1fr);}.analytics-bar-row b{grid-column:2}}
+
+/* KYC / KYB demo workflow */
+#kyc .trust-tile{min-height:132px}
+#kyc .kyc-case{border:1px solid #2A3A50;border-radius:15px;padding:15px;margin-top:12px;background:linear-gradient(145deg,#182638,#101722)}
+#kyc .kyc-step{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #29384e}
+#kyc .kyc-step:last-child{border-bottom:0}
+#kyc .kyc-step small{display:block;color:var(--muted);margin-top:3px}
+#kyc .kyc-step button{flex:0 0 auto;font-size:11px;padding:8px 10px}
+#kyc .kyc-status{display:inline-flex;border:1px solid #45617F;border-radius:30px;padding:5px 9px;color:#DCEBFF;font-size:10px;font-weight:700}
+@media(max-width:520px){#kyc .kyc-step{flex-direction:column}#kyc .kyc-step button{width:100%}}
 </style>
 </head>
 <body>
@@ -389,6 +399,7 @@ body{background:radial-gradient(ellipse at 50% -20%,rgba(77,99,139,.32),transpar
 <div class="section-head"><h2>All sections</h2><span class="pill">Main menu</span></div>
 <div class="menu-grid">
 <button class="menu-item" data-go="profile" type="button"><span>◉</span><b>Profile</b><small>Your details and document verification</small></button>
+<button class="menu-item" data-go="kyc" type="button"><span>✓</span><b>Identity verification</b><small>KYC / KYB onboarding and review workflow</small></button>
 <button class="menu-item" data-go="internalTransfer" type="button"><span>⇄</span><b>Move between accounts</b><small>Transfer between your UMBRA accounts</small></button>
 <button class="menu-item" data-go="accounts" type="button"><span>▤</span><b>Accounts</b><small>Balances and account details</small></button>
 <button class="menu-item" data-go="transfer" type="button"><span>↗</span><b>Send money</b><small>Pay another person · another bank</small></button>
@@ -560,6 +571,40 @@ body{background:radial-gradient(ellipse at 50% -20%,rgba(77,99,139,.32),transpar
  </form>
  <div id="profileDocuments" style="margin-top:14px"><div class="empty">No documents added yet.</div></div>
 </div>
+</section>
+<section id="kyc" class="view">
+ <div class="section-head"><h2>Identity verification</h2><span class="pill">KYC / KYB demo</span></div>
+ <div class="tax-note" style="margin-bottom:14px">DEMO ONLY — This workflow does not verify anyone. Use fictional sample cases only. Do not enter real personal details or upload passports, identity documents, selfies, proof of address or business records. No identity files are accepted here.</div>
+ <div class="panel">
+  <div class="balance-row"><div><div class="eyebrow">Provider connection</div><h3 style="margin:7px 0">No verification provider connected</h3><div class="sub">Provider adapter: ready for a future approved integration · Mode: simulation only</div></div><span class="pill">Not connected</span></div>
+  <div class="trust-grid">
+   <div class="trust-tile"><div class="trust-icon">01</div><b>Customer details</b><p>Personal or business onboarding fields and consent record.</p></div>
+   <div class="trust-tile"><div class="trust-icon">02</div><b>Identity document</b><p>Future provider-hosted document capture and authenticity result. No upload here.</p></div>
+   <div class="trust-tile"><div class="trust-icon">03</div><b>Selfie / liveness</b><p>Future provider-hosted biometric check. Not performed in this demo.</p></div>
+   <div class="trust-tile"><div class="trust-icon">04</div><b>Address / business</b><p>Future address, company, director and beneficial-owner checks.</p></div>
+   <div class="trust-tile"><div class="trust-icon">05</div><b>AML screening</b><p>Future sanctions, PEP and adverse-media screening from an approved source.</p></div>
+   <div class="trust-tile"><div class="trust-icon">06</div><b>Decision &amp; audit</b><p>Human review queue, reason codes, timestamps and provider evidence references.</p></div>
+  </div>
+ </div>
+ <div class="panel" style="margin-top:14px">
+  <div class="section-head" style="margin-top:0"><h3>Demo case workspace</h3><span class="pill">Fictional data only</span></div>
+  <div class="inline-fields">
+   <div class="field"><label for="kycDemoType">Sample customer type</label><select id="kycDemoType"><option value="personal">Personal customer</option><option value="business">Business customer</option></select></div>
+   <div class="field"><label for="kycDemoScenario">Sample scenario</label><select id="kycDemoScenario"><option value="standard">Standard onboarding</option><option value="manual">Manual review required</option><option value="incomplete">Missing information</option></select></div>
+  </div>
+  <button class="primary" id="createKycDemoCase" type="button" style="width:100%;margin-top:13px">Create fictional demo case</button>
+  <p class="notice" id="kycDemoMessage" role="status">Cases are stored only in this browser for demonstration. They are not customer records and do not sync across devices.</p>
+  <div id="kycDemoCases" style="margin-top:14px"><div class="empty">No demo cases created yet.</div></div>
+ </div>
+ <div class="panel" style="margin-top:14px">
+  <div class="section-head" style="margin-top:0"><h3>Future provider integration contract</h3><span class="pill">Not active</span></div>
+  <div class="ledger-row">1 · Create a verification session server-side using the provider's API.</div>
+  <div class="ledger-row">2 · Redirect the customer to the provider's hosted secure capture flow.</div>
+  <div class="ledger-row">3 · Receive and verify signed webhooks on a server-side endpoint.</div>
+  <div class="ledger-row">4 · Map provider outcomes to pending / clear / review / rejected, retaining provider reference IDs only.</div>
+  <div class="ledger-row">5 · Route exceptions to an authorised human reviewer and preserve an audit trail.</div>
+  <div class="tax-note" style="margin-top:13px">Provider credentials must remain server-side. A real integration also requires approved provider terms, data-protection review, retention rules, security testing and confirmation of the applicable regulatory obligations. A free sandbox does not authorise production onboarding.</div>
+ </div>
 </section>
 <section id="ledger" class="view">
 <div class="section-head"><h2>Ledger journal</h2><span class="pill">Read-only view</span></div><div class="panel"><p class="sub">Each completed demo transfer creates two balanced journal lines with a shared transaction ID.</p><div id="ledgerRows"></div></div>
@@ -883,7 +928,7 @@ function renderInternalTransferAccounts(){
  to.value=state.accounts.some(a=>a.id===oldTo)&&oldTo!==from.value?oldTo:(state.accounts.find(a=>a.id!==from.value)?.id||"");
  document.getElementById("internalTransferBalances").innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+safe(a.number)+'</span></div><strong>'+money(a.balance)+'</strong><small>'+safe(a.name)+'</small></div></div>').join("");
 }
-function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));const navSection=id==="home"?"home":"menu";document.querySelectorAll(".bottom button").forEach(b=>{const active=b.dataset.go===navSection;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(id==="transfer")populateSelects();if(id==="internalTransfer"){renderInternalTransferAccounts();if(activeUserId)loadSavingsAutomation();}if(id==="profile")renderProfile();if(id==="statements")renderStatements();if(id==="notifications")loadNotifications();if(id==="analytics")renderAnalytics();if(id==="savingsGoals")renderSavingsGoals();if(id==="budgets")renderBudgets();if(id==="security")renderSecurity();if(id==="activity")renderActivity();window.scrollTo({top:0,behavior:"smooth"})}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));const navSection=id==="home"?"home":"menu";document.querySelectorAll(".bottom button").forEach(b=>{const active=b.dataset.go===navSection;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(id==="transfer")populateSelects();if(id==="internalTransfer"){renderInternalTransferAccounts();if(activeUserId)loadSavingsAutomation();}if(id==="profile")renderProfile();if(id==="kyc"){loadKycDemoCases();renderKycDemoCases();}if(id==="statements")renderStatements();if(id==="notifications")loadNotifications();if(id==="analytics")renderAnalytics();if(id==="savingsGoals")renderSavingsGoals();if(id==="budgets")renderBudgets();if(id==="security")renderSecurity();if(id==="activity")renderActivity();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 let pendingTransfer=null;
 document.getElementById("sortCode").addEventListener("input",e=>{const digits=e.target.value.replace(/\\D/g,"").slice(0,6);e.target.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits});
@@ -1285,5 +1330,53 @@ if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.s
 /* UMBRA 2069: accessible cinematic reveals and synthetic chart controls */
 (()=>{const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;const items=document.querySelectorAll('.reveal-on-scroll');if(!reduced&&'IntersectionObserver'in window){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('is-visible');observer.unobserve(entry.target)}}),{threshold:.12});items.forEach(item=>observer.observe(item))}else{items.forEach(item=>item.classList.add('is-visible'))}
 const paths={day:'M0 112 C35 108 42 80 76 88 S126 112 158 76 S212 94 246 58 S294 75 328 48 S380 67 412 30 S470 45 520 12',week:'M0 92 C40 70 56 106 94 83 S144 44 182 72 S228 35 266 58 S312 90 350 48 S402 62 440 28 S488 44 520 20',month:'M0 120 C38 118 56 90 88 102 S130 76 166 82 S214 34 250 64 S292 40 330 52 S376 20 412 42 S468 18 520 10',year:'M0 130 C40 114 52 122 88 98 S130 110 166 78 S210 92 250 58 S290 70 330 40 S370 58 412 24 S470 36 520 8'};const labels={day:'DEMO ACTIVITY · TODAY',week:'DEMO ACTIVITY · 7 DAYS',month:'DEMO ACTIVITY · 30 DAYS',year:'DEMO ACTIVITY · 12 MONTHS'};document.querySelectorAll('.chart-range').forEach(button=>button.addEventListener('click',()=>{document.querySelectorAll('.chart-range').forEach(b=>b.classList.toggle('active',b===button));const line=document.querySelector('.chart-line');const area=document.querySelector('.chart-area');const path=paths[button.dataset.range]||paths.day;if(line)line.setAttribute('d',path);if(area)area.setAttribute('d',path+' L520 150 L0 150Z');const label=document.getElementById('chartPeriod');if(label)label.textContent=labels[button.dataset.range]||labels.day}))})();
+
+/* UMBRA KYC / KYB demonstration workflow — synthetic cases only */
+let kycDemoCases=[];
+function kycStorageKey(){return "umbra_kyc_demo_v1_"+(activeUserId||"guest")}
+function loadKycDemoCases(){
+ try{const value=JSON.parse(localStorage.getItem(kycStorageKey())||"[]");kycDemoCases=Array.isArray(value)?value:[]}
+ catch(_){kycDemoCases=[]}
+}
+function saveKycDemoCases(){
+ try{localStorage.setItem(kycStorageKey(),JSON.stringify(kycDemoCases));return true}
+ catch(_){document.getElementById("kycDemoMessage").textContent="Browser storage is unavailable. Cases will remain in this page until it is closed.";return false}
+}
+function kycStepsFor(type){
+ const steps=[
+  ["profile","Fictional customer profile","Demo data only; no identity proof is collected."],
+  ["document","Identity document authenticity","Not performed. A future provider must host document capture."],
+  ["liveness","Selfie and liveness","Not performed. No camera or biometric data is accessed."],
+  ["address","Address verification","Not performed. No address evidence is collected."],
+  ["screening","Sanctions / PEP screening","Not performed. No screening database is queried."]
+ ];
+ if(type==="business")steps.push(["business","Company and beneficial-owner checks","Not performed. No company registry or ownership data is queried."]);
+ return steps;
+}
+function renderKycDemoCases(){
+ const root=document.getElementById("kycDemoCases");if(!root)return;
+ if(!kycDemoCases.length){root.innerHTML='<div class="empty">No demo cases created yet.</div>';return}
+ root.innerHTML=kycDemoCases.map(c=>{
+  const steps=kycStepsFor(c.type);
+  const complete=steps.filter(x=>c.completed&&c.completed.includes(x[0])).length;
+  const status=complete===steps.length?"Demo workflow exercised — NOT VERIFIED":(c.scenario==="manual"?"Manual review scenario (simulated)":c.scenario==="incomplete"?"Further information scenario (simulated)":"Awaiting provider (simulated)");
+  return '<article class="kyc-case"><div class="balance-row"><div><div class="eyebrow">'+(c.type==="business"?"BUSINESS":"PERSONAL")+' · '+safe(c.id)+'</div><h3 style="margin:5px 0">SAMPLE '+(c.type==="business"?"BUSINESS":"CUSTOMER")+' '+safe(c.sequence)+'</h3><div class="sub">Created '+safe(c.created)+'</div></div><span class="kyc-status">'+safe(status)+'</span></div><div class="notice">'+complete+' / '+steps.length+' demo steps exercised. These are simulated interface events, not verification results.</div>'+steps.map(x=>'<div class="kyc-step"><div><b>'+safe(x[1])+'</b><small>'+safe(x[2])+'</small><small>Status: '+(c.completed&&c.completed.includes(x[0])?'<span class="success">Simulated only</span>':'Not performed')+'</small></div><button class="secondary" type="button" data-kyc-case="'+safe(c.id)+'" data-kyc-step="'+safe(x[0])+'" '+(c.completed&&c.completed.includes(x[0])?'disabled':'')+'>'+(c.completed&&c.completed.includes(x[0])?'Recorded':'Simulate step')+'</button></div>').join("")+'<div class="tax-note" style="margin-top:12px">Final case outcome: NOT VERIFIED · Provider: none · Evidence: none · This record is local demo data only.</div></article>';
+ }).join("");
+}
+document.getElementById("createKycDemoCase").addEventListener("click",()=>{
+ const type=document.getElementById("kycDemoType").value,scenario=document.getElementById("kycDemoScenario").value;
+ const sequence=String(kycDemoCases.length+1).padStart(3,"0");
+ const item={id:"KYC-DEMO-"+Date.now().toString(36).toUpperCase(),sequence,type,scenario,created:new Date().toLocaleString("en-GB"),completed:[]};
+ kycDemoCases.unshift(item);saveKycDemoCases();renderKycDemoCases();
+ document.getElementById("kycDemoMessage").textContent="Fictional case created. No real identity data was requested, uploaded, checked or sent to a provider.";
+});
+document.getElementById("kycDemoCases").addEventListener("click",e=>{
+ const button=e.target.closest("[data-kyc-case][data-kyc-step]");if(!button)return;
+ const item=kycDemoCases.find(x=>x.id===button.dataset.kycCase);if(!item)return;
+ if(!item.completed.includes(button.dataset.kycStep))item.completed.push(button.dataset.kycStep);
+ saveKycDemoCases();renderKycDemoCases();
+ document.getElementById("kycDemoMessage").textContent="Demo event recorded locally. This does not represent a passed identity check.";
+});
+
 </script>
 </body></html>
