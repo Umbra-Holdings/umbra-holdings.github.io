@@ -66,12 +66,14 @@ async function commitChunks(ops) {
   });
 
   const accountIds = new Set();
+  const accountOwners = new Map();
   const accountOps = accounts.map(row => {
     const id = required(row, "id", "demo_accounts.csv");
     const userId = required(row, "user_id", "demo_accounts.csv");
     if (!profileIds.has(userId)) throw new Error("Account owner has no exported profile; import stopped.");
     if (accountIds.has(id)) throw new Error("Duplicate account ID; import stopped.");
     accountIds.add(id);
+    accountOwners.set(id, userId);
     return {
       ref: db.collection("customers").doc(userId).collection("accounts").doc(id),
       data: {
@@ -91,6 +93,7 @@ async function commitChunks(ops) {
     const accountId = required(row, "account_id", "demo_transactions.csv");
     const userId = required(row, "user_id", "demo_transactions.csv");
     if (!accountIds.has(accountId) || !profileIds.has(userId)) throw new Error("Transaction owner/account is missing from exports; import stopped.");
+    if (accountOwners.get(accountId) !== userId) throw new Error("Transaction owner does not match the owning account; import stopped.");
     if (transactionIds.has(id)) throw new Error("Duplicate transaction ID; import stopped.");
     transactionIds.add(id);
     return {
