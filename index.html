@@ -1117,7 +1117,7 @@ document.getElementById("savingsAutomationForm").addEventListener("submit",async
   document.getElementById("savingsAutomationSetup").classList.add("hidden");
   document.getElementById("savingsAutomationPrompt").classList.add("hidden");
   document.getElementById("savingsAutomationForm").reset();
-  msg.className="success";msg.textContent="Automatic savings is active. Your first simulated transfer is scheduled for "+firstDate+". The server will run it even when this app is closed.";
+  msg.className="success";msg.textContent="Automatic savings is active. Your first simulated transfer is scheduled for "+firstDate+". The server will run it even when this app is closed.";const transferNotice=document.getElementById("internalTransferMessage");transferNotice.className="success";transferNotice.textContent=msg.textContent;
   await loadSavingsAutomation();
  }catch(error){msg.className="danger";msg.textContent=error.message||"Could not create the automatic savings schedule."}
  finally{button.disabled=false}
