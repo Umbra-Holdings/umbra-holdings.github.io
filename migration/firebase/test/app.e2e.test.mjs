@@ -112,6 +112,33 @@ test("browser registration, verification gate, Firebase records, activities, ref
   });
   assert.equal(workspaceSaved, true);
 
+  await page.locator('[data-go="transfer"]').click();
+  await page.locator("#from").selectOption("current");
+  await page.locator("#amount").fill("1.00");
+  await page.locator("#payeeName").fill("Demo Recipient");
+  await page.locator("#payeeBank").fill("Demo bank");
+  await page.locator("#sortCode").fill("123456");
+  await page.locator("#accountNumber").fill("12345678");
+  await page.locator("#transferForm button[type=submit]").click();
+  await page.locator("#confirmTransfer").click();
+  await page.getByText(/No money was sent to the recipient/i).waitFor({ timeout: 20000 });
+  records = await page.evaluate(async () => {
+    const uid = window.umbraFirebase.auth().currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
+    const account = await ref.get(), transactions = await ref.collection("transactions").get();
+    return { balance_minor: account.data().balance_minor, transactions: transactions.size };
+  });
+  assert.equal(records.balance_minor, 245884);
+  assert.equal(records.transactions, 3);
+
+  await page.locator('[data-go="profile"]').click();
+  await page.locator("#profileName").fill("Updated Emulator Customer");
+  await page.locator('#profileForm button[type="submit"]').click();
+  await page.getByText(/profile details were saved to Firebase/i).waitFor({ timeout: 20000 });
+  assert.equal(await page.evaluate(async () => {
+    const uid=window.umbraFirebase.auth().currentUser.uid;
+    return (await window.umbraFirebase.db.collection("customers").doc(uid).get()).data().full_name;
+  }), "Updated Emulator Customer");
+
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mobilePage = await mobile.newPage();
   await mobilePage.goto(origin + "/?firebaseEmulator=1");
@@ -124,9 +151,14 @@ test("browser registration, verification gate, Firebase records, activities, ref
   assert.equal(await mobilePage.evaluate(async () => {
     const uid = window.umbraFirebase.auth().currentUser.uid;
     return (await window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current").get()).data().balance_minor;
-  }), 245984);
+  }), 245884);
   await mobilePage.locator("#signOut").click();
   assert.equal(await mobilePage.locator("body").evaluate(node => node.classList.contains("session-active")), false);
+  await page.locator("#signOut").click();
+  await page.locator("#forgotPassword").click();
+  await page.locator("#resetEmail").fill(email);
+  await page.locator('#resetPasswordForm button[type="submit"]').click();
+  await page.getByText(/password reset link has been sent/i).waitFor({ timeout: 20000 });
   assert.deepEqual(pageErrors, []);
   assert.deepEqual(consoleErrors, []);
   assert.deepEqual(requestErrors, []);
