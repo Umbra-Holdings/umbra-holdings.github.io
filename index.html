@@ -482,7 +482,36 @@ document.getElementById("receiveTo").innerHTML=state.accounts.map(a=>'<option va
 document.getElementById("requestsList").innerHTML=state.paymentRequests.length?state.paymentRequests.map(r=>'<div class="ledger-row">'+safe(r.reference)+' · '+money(r.amount)+' · '+safe(r.date)+' · DEMO ONLY</div>').join(""):"No demo requests created.";
 }
 function renderActivity(){const q=(document.getElementById("activitySearch")?.value||"").trim().toLowerCase();const rows=state.transactions.filter(t=>!q||[t.title,t.reference,t.id,t.date].join(" ").toLowerCase().includes(q));const el=document.getElementById("allTx");if(el)el.innerHTML=rows.length?rows.map(txHtml).join(""):'<div class="empty">No matching demo activity.</div>';}
-function isoDate(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}function parseDate(s){const a=String(s||"").split("-").map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2],12):new Date(NaN)}function nextCycleDate(freq,from){const d=new Date(from);if(freq==="weekly")d.setDate(d.getDate()+7);else if(freq==="yearly")d.setFullYear(d.getFullYear()+1);else{const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return isoDate(d)}function nextMonthlyDate(day){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),Math.min(day,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()),12);if(d<=n)d.setMonth(d.getMonth()+1);return isoDate(d)}function monthlyCost(x){const n=Number(x.amount)||0;return x.frequency==="weekly"?n*52/12:x.frequency==="yearly"?n/12:n}function processRecurringPayments(){const today=isoDate(new Date());let changed=false;const process=(items,type)=>items.forEach(x=>{if(x.trackingOnly||x.source==="card_auto"||x.active===false||!x.nextPayment||x.nextPayment>today||x.lastProcessed===x.nextPayment)return;const account=state.accounts.find(a=>a.id===x.accountId)||state.accounts[0],due=x.nextPayment,amount=Math.round(Number(x.amount)*100)/100,txid="UMB-"+type.toUpperCase()+"-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7),date=new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),ok=account.balance>=amount;if(ok){account.balance=Math.round((account.balance-amount)*100)/100;state.journal.push({txid,date,account:account.name,side:"DEBIT",amount},{txid,date,account:type+" clearing",side:"CREDIT",amount})}state.transactions.unshift({id:txid,kind:"recurring",title:(ok?"Recurring "+type+" payment: ":"Failed "+type+" payment: ")+x.name,direction:"out",amount,date,reference:(ok?"Auto-simulated renewal due ":"Insufficient demo balance · due ")+due,status:ok?"paid":"failed"});x.lastProcessed=due;x.lastStatus=ok?"paid":"failed";x.lastPaidDate=ok?today:null;x.nextPayment=nextCycleDate(x.frequency,due<today?new Date():parseDate(due));changed=true});process(state.bills,"bill");process(state.subscriptions,"subscription");if(changed)save();return changed}
+function isoDate(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}function parseDate(s){const a=String(s||"").split("-").map(Number);return a.length===3?new Date(a[0],a[1]-1,a[2],12):new Date(NaN)}function nextCycleDate(freq,from){const d=new Date(from);if(freq==="weekly")d.setDate(d.getDate()+7);else if(freq==="yearly")d.setFullYear(d.getFullYear()+1);else{const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+1);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}return isoDate(d)}function nextMonthlyDate(day){const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),Math.min(day,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()),12);if(d<=n)d.setMonth(d.getMonth()+1);return isoDate(d)}function monthlyCost(x){const n=Number(x.amount)||0;return x.frequency==="weekly"?n*52/12:x.frequency==="yearly"?n/12:n}let recurringRunActive=false;
+async function processRecurringPayments(){
+ if(recurringRunActive||!activeUserId)return false;
+ recurringRunActive=true;let changed=false;const today=isoDate(new Date());
+ try{
+  for(const [items,type] of [[state.bills,"bill"],[state.subscriptions,"subscription"]]){
+   for(const item of items){
+    if(item.trackingOnly||item.source==="card_auto"||item.active===false||!item.nextPayment||item.nextPayment>today||item.lastProcessed===item.nextPayment)continue;
+    const account=state.accounts.find(a=>a.id===item.accountId)||state.accounts[0],due=item.nextPayment,amount=Math.round(Number(item.amount)*100)/100;
+    const safeId=String(item.id||type).replace(/[^A-Za-z0-9_-]/g,"").slice(0,70),operationId="AUTO-"+safeId+"-"+due;
+    let ok=false;
+    try{
+     const result=await recordDemoOperation(account,"recurring","out",Math.round(amount*100),"Recurring "+type+" payment: "+item.name,"Auto-simulated renewal due "+due,{operationId});
+     ok=true;
+     if(!result.duplicate)state.transactions.unshift({id:result.operationId,kind:"recurring",title:"Recurring "+type+" payment: "+item.name,direction:"out",amount,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),reference:"Auto-simulated renewal due "+due,status:"paid"});
+    }catch(error){
+     if(String(error?.message||"").includes("Insufficient Firebase demo balance")){
+      state.transactions.unshift({id:operationId,kind:"recurring",title:"Failed "+type+" payment: "+item.name,direction:"out",amount,date:new Date().toLocaleString("en-GB",{dateStyle:"medium",timeStyle:"short"}),reference:"Insufficient demo balance · due "+due,status:"failed"});
+     }else throw error;
+    }
+    item.lastProcessed=due;item.lastStatus=ok?"paid":"failed";item.lastPaidDate=ok?today:null;item.nextPayment=nextCycleDate(item.frequency,due<today?new Date():parseDate(due));changed=true;
+   }
+  }
+  if(changed){await save();render();}
+ }catch(error){
+  const m=document.getElementById("workspaceStatus");if(m){m.style.display="block";m.textContent="Could not process due simulated bills in Firebase: "+friendlyAuthError(error,"process demo bill");}
+ }
+ finally{recurringRunActive=false}
+ return changed;
+}
 function cardMerchantKey(name){return String(name||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\s+/g," ")}
 function detectCardRecurrence(tx){
  const history=state.transactions.filter(t=>t.kind==="card"&&t.merchantKey===tx.merchantKey).sort((a,b)=>new Date(a.occurredAt)-new Date(b.occurredAt));
@@ -877,7 +906,7 @@ document.getElementById("signOut").addEventListener("click",async()=>{
  }catch(error){showAuthMessage("Firebase connection unavailable: "+friendlyAuthError(error,"initialise Firebase"));}
 })();
 
-render();processRecurringPayments();render();window.addEventListener("focus",()=>{if(processRecurringPayments())render()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&processRecurringPayments())render()});setInterval(()=>{if(processRecurringPayments())render()},60000);
+render();void processRecurringPayments();window.addEventListener("focus",()=>{void processRecurringPayments()});document.addEventListener("visibilitychange",()=>{if(!document.hidden)void processRecurringPayments()});setInterval(()=>{void processRecurringPayments()},60000);
 document.getElementById("billNextDate").value=isoDate(new Date());document.getElementById("purchaseNextDate").value=nextCycleDate("monthly",new Date());document.getElementById("subscriptionNextDate").value=nextCycleDate("monthly",new Date());
 if ("serviceWorker" in navigator) window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"}).then(reg=>reg.update()).catch(()=>{}));
 </script>
