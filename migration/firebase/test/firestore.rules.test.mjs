@@ -7,7 +7,7 @@ import { initializeTestEnvironment, assertFails, assertSucceeds } from "@firebas
 import { doc, getDoc, runTransaction, serverTimestamp, setDoc, updateDoc, writeBatch } from "firebase/firestore";
 
 const rulesPath = new URL("../firestore.rules", import.meta.url);
-const htmlPath = new URL("../../index.html", import.meta.url);
+const htmlPath = new URL("../../../index.html", import.meta.url);
 const projectId = "demo-umbra-financial-banking";
 let environment;
 
@@ -115,6 +115,7 @@ test("atomic simulated debit and matching transaction are allowed", async () => 
   assert.equal(savedAccount.data().balance_minor, 240075);
   assert.equal(savedAccount.data().last_transfer_id, "transfer-1");
   assert.equal(savedTransaction.data().amount_minor, 5000);
+  await assertFails(setDoc(transactionRef, validTransfer("user-a", "current", "transfer-1")));
 });
 
 test("negative balance, unpaired debit, and duplicate transaction are denied", async () => {
