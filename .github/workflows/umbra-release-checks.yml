@@ -1,0 +1,21 @@
+name: UMBRA Supabase release checks
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, release/supabase-customer-experience]
+permissions:
+  contents: read
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Check application script and required features
+        run: python .github/scripts/check_umbra_release.py
