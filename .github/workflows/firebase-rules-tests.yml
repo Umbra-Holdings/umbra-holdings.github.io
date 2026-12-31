@@ -33,6 +33,8 @@ jobs:
       - name: Install test dependencies
         working-directory: migration/firebase
         run: npm install --no-audit --no-fund
-      - name: Run Firestore emulator tests
+      - name: Install Chromium for browser integration tests
+        run: npx playwright install --with-deps chromium
+      - name: Run Firestore emulator and browser tests
         working-directory: migration/firebase
         run: npm test

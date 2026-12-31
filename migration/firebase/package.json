@@ -3,11 +3,12 @@
   "private": true,
   "description": "Emulator-only Firestore rules tests for the UMBRA demonstration app",
   "scripts": {
-    "test": "firebase emulators:exec --only firestore --project demo-umbra-financial-banking \"node --test test/*.test.mjs\""
+    "test": "firebase emulators:exec --only auth,firestore --project demo-umbra-financial-banking \"node --test --test-concurrency=1 test/*.test.mjs\""
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "5.0.2",
     "firebase": "12.6.0",
-    "firebase-tools": "16.0.1"
+    "firebase-tools": "16.0.1",
+    "playwright": "1.66.1"
   }
 }

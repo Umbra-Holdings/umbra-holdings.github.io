@@ -392,6 +392,11 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 const firebaseReady=!!(window.umbraFirebase&&window.umbraFirebase.auth&&window.umbraFirebase.db);
 const firebaseAuth=firebaseReady?window.umbraFirebase.auth:null;
 const firebaseDb=firebaseReady?window.umbraFirebase.db:null;
+const emulatorRequested=new URLSearchParams(window.location.search).get("firebaseEmulator")==="1";
+if(firebaseReady&&emulatorRequested&&["localhost","127.0.0.1"].includes(window.location.hostname)){
+ firebaseAuth.useEmulator("http://127.0.0.1:9099",{disableWarnings:true});
+ firebaseDb.useEmulator("127.0.0.1",8080);
+}
 const firebasePersistenceReady=firebaseReady?firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL):Promise.reject(new Error("Firebase configuration did not load."));
 const firebaseActionSettings={url:window.location.origin+window.location.pathname,handleCodeInApp:false};
 let passwordResetCode=null;

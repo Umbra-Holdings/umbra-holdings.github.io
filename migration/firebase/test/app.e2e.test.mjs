@@ -1,0 +1,127 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import http from "node:http";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import { chromium } from "playwright";
+
+const root = path.resolve(new URL("../../", import.meta.url).pathname);
+const configText = fs.readFileSync(path.join(root, "migration/firebase/firebase-web-config.js"), "utf8");
+const apiKey = configText.match(/apiKey:\s*"([^"]+)"/)?.[1];
+let server, browser, origin;
+before(async () => {
+  server = http.createServer((req, res) => {
+    const pathname = new URL(req.url, "http://localhost").pathname;
+    const allowed = new Set(["/", "/index.html", "/sw.js", "/manifest.webmanifest", "/icon.svg", "/migration/firebase/firebase-web-config.js"]);
+    if (!allowed.has(pathname)) { res.writeHead(404); res.end("Not found"); return; }
+    const file = pathname === "/" ? "index.html" : pathname.slice(1);
+    const full = path.join(root, file);
+    res.writeHead(200, { "Content-Type": file.endsWith(".js") ? "text/javascript" : file.endsWith(".svg") ? "image/svg+xml" : "text/html" });
+    fs.createReadStream(full).pipe(res);
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  origin = `http://127.0.0.1:${server.address().port}`;
+  browser = await chromium.launch({ headless: true });
+});
+after(async () => {
+  await browser?.close();
+  await new Promise(resolve => server?.close(resolve));
+});
+
+test("browser registration, verification gate, Firebase records, activities, refresh, second session, and responsive layout", { timeout: 120000 }, async () => {
+  assert.ok(apiKey, "public Firebase web configuration is present");
+  const email = `demo-${Date.now()}@example.test`, password = "DemoPass!8765";
+  const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await desktop.newPage();
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await page.goto(origin + "/?firebaseEmulator=1");
+  await page.locator("#registerTab").click();
+  await page.locator("#customerName").fill("Emulator Demo Customer");
+  await page.locator("#customerEmail").fill(email);
+  await page.locator("#registerPass").fill(password);
+  await page.locator('#registerForm button[type="submit"]').click();
+  await page.getByText(/Verify the email|verify the email/i).waitFor({ timeout: 20000 });
+  const signInResponse = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${apiKey}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password, returnSecureToken: true })
+  });
+  assert.equal(signInResponse.ok, true, "Auth emulator created the customer account");
+  const authData = await signInResponse.json();
+  const verifyResponse = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:update?key=${apiKey}`, {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken: authData.idToken, emailVerified: true, returnSecureToken: true })
+  });
+  assert.equal(verifyResponse.ok, true, "test marks the emulator account verified");
+
+  await page.locator("#loginEmail").fill(email);
+  await page.locator("#loginPass").fill(password);
+  await page.locator('#loginForm button[type="submit"]').click();
+  await page.locator("body.session-active").waitFor({ timeout: 20000 });
+  let records = await page.evaluate(async () => {
+    const uid = window.umbraFirebase.auth().currentUser.uid, customer = window.umbraFirebase.db.collection("customers").doc(uid);
+    const [profile, accounts] = await Promise.all([customer.get(), customer.collection("accounts").get()]);
+    return { uid, profile: profile.data(), accounts: accounts.docs.map(doc => ({ id: doc.id, balance_minor: doc.data().balance_minor })) };
+  });
+  assert.equal(records.profile.full_name, "Emulator Demo Customer");
+  assert.deepEqual(records.accounts.map(account => account.id).sort(), ["current", "savings", "spaces"]);
+
+  await page.locator('[data-go="receive"]').click();
+  await page.locator("#receiveAmount").fill("12.34");
+  await page.locator("#receiveReference").fill("Emulator synthetic credit");
+  await page.locator('#receiveForm button[type="submit"]').click();
+  await page.getByText(/saved to Firebase/i).waitFor({ timeout: 20000 });
+  records = await page.evaluate(async () => {
+    const uid = window.umbraFirebase.auth().currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
+    const account = await ref.get(), transactions = await ref.collection("transactions").get();
+    return { balance_minor: account.data().balance_minor, transactions: transactions.size };
+  });
+  assert.equal(records.balance_minor, 246309);
+  assert.equal(records.transactions, 1);
+
+  await page.locator('[data-go="subscriptions"]').click();
+  await page.locator("#purchaseName").fill("Demo purchase");
+  await page.locator("#purchaseAmount").fill("3.25");
+  await page.locator('#purchaseForm button[type="submit"]').click();
+  await page.getByText(/saved to Firebase/i).waitFor({ timeout: 20000 });
+  await page.reload();
+  await page.locator("body.session-active").waitFor({ timeout: 20000 });
+  records = await page.evaluate(async () => {
+    const uid = window.umbraFirebase.auth().currentUser.uid, ref = window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current");
+    const account = await ref.get(), transactions = await ref.collection("transactions").get();
+    return { balance_minor: account.data().balance_minor, transactions: transactions.size };
+  });
+  assert.equal(records.balance_minor, 245984);
+  assert.equal(records.transactions, 2);
+
+  await page.locator('[data-go="bills"]').click();
+  await page.locator("#billName").fill("Demo bill");
+  await page.locator("#billAmount").fill("4.50");
+  await page.locator("#billNextDate").fill("2099-01-01");
+  await page.locator('#billForm button[type="submit"]').click();
+  await page.getByText(/Recurring bill saved/i).waitFor({ timeout: 10000 });
+  const workspaceSaved = await page.evaluate(async () => {
+    const uid = window.umbraFirebase.auth().currentUser.uid;
+    const snap = await window.umbraFirebase.db.collection("customers").doc(uid).collection("workspace").doc("state").get();
+    return snap.exists && snap.data().bills?.some(bill => bill.name === "Demo bill");
+  });
+  assert.equal(workspaceSaved, true);
+
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mobilePage = await mobile.newPage();
+  await mobilePage.goto(origin + "/?firebaseEmulator=1");
+  await mobilePage.locator("#loginEmail").fill(email);
+  await mobilePage.locator("#loginPass").fill(password);
+  await mobilePage.locator('#loginForm button[type="submit"]').click();
+  await mobilePage.locator("body.session-active").waitFor({ timeout: 20000 });
+  const mobileCheck = await mobilePage.evaluate(() => ({ viewport: innerWidth, pageWidth: document.documentElement.scrollWidth }));
+  assert.ok(mobileCheck.pageWidth <= mobileCheck.viewport + 2, `mobile layout overflows: ${JSON.stringify(mobileCheck)}`);
+  assert.equal(await mobilePage.evaluate(async () => {
+    const uid = window.umbraFirebase.auth().currentUser.uid;
+    return (await window.umbraFirebase.db.collection("customers").doc(uid).collection("accounts").doc("current").get()).data().balance_minor;
+  }), 245984);
+  await mobilePage.locator("#signOut").click();
+  assert.equal(await mobilePage.locator("body").evaluate(node => node.classList.contains("session-active")), false);
+  assert.deepEqual(pageErrors, []);
+  await mobile.close(); await desktop.close();
+});
