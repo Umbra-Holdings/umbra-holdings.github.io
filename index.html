@@ -124,6 +124,79 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:520px){.trust-grid{grid-template-columns:1fr}.trust-tile{padding:15px}}
 
 .top-actions{display:flex;align-items:center;gap:10px}.top-actions #createAnotherAccount{font-size:12px;padding:9px 12px;white-space:nowrap}@media(max-width:520px){.top-actions{gap:6px}.top-actions #createAnotherAccount{font-size:10px;padding:8px 9px}}
+
+/* Mobile-first layout correction — 31 December 2026 */
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{min-width:0}
+.shell{width:100%;max-width:1100px;min-width:0}
+.shell>* , .view, .panel, .hero, .top, .section-head{min-width:0}
+img,svg,video,canvas,iframe{max-width:100%}
+input,select,textarea,button{max-width:100%}
+.panel,.account,.menu-item,.trust-tile,.auth-card{min-width:0}
+.panel *,.account *,.menu-item *,.trust-tile *{overflow-wrap:anywhere}
+.section-head{gap:10px;flex-wrap:wrap}
+.section-head>div{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.section-head .link{padding:8px 4px}
+.balance-row{gap:10px;flex-wrap:wrap}
+.pill{max-width:100%;white-space:normal}
+.inline-fields{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.accounts,.trust-grid,.menu-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.bottom{width:100%;max-width:100%;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+.bottom button{min-width:0;white-space:normal;line-height:1.2}
+.transactions,.ledger-row{min-width:0;max-width:100%}
+.tx{min-width:0;flex-wrap:wrap}
+.tx-main{min-width:0;overflow-wrap:anywhere}
+.amount{max-width:42%;overflow-wrap:anywhere}
+.formgrid,.auth-form,.field{min-width:0;width:100%}
+.field input,.field select,.auth-form input,.auth-form select{min-width:0;width:100%}
+@media(max-width:600px){
+ .shell{padding:12px 12px calc(112px + env(safe-area-inset-bottom))}
+ .top{gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+ .brand,.auth-brand{gap:8px;letter-spacing:.08em;font-size:13px;min-width:0}
+ .mark,.profile{flex:0 0 36px;width:36px;height:36px}
+ .top-actions{max-width:100%;flex-wrap:wrap;justify-content:flex-end}
+ .top-actions #createAnotherAccount{white-space:normal;max-width:145px;font-size:11px}
+ .demo{font-size:11px;line-height:1.45;padding:10px 11px}
+ .hero{grid-template-columns:minmax(0,1fr);gap:12px}
+ .panel{padding:16px;border-radius:17px}
+ .balance{font-size:clamp(30px,9vw,44px);overflow-wrap:anywhere}
+ .quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+ .quick button{min-width:0;white-space:normal;overflow-wrap:anywhere}
+ .accounts{grid-template-columns:minmax(0,1fr);gap:9px}
+ .account{gap:12px;padding:14px}
+ .account strong{font-size:clamp(18px,5vw,22px);overflow-wrap:anywhere}
+ .side-card{min-height:170px}
+ .card-number{font-size:clamp(11px,3.2vw,14px);letter-spacing:.1em;overflow-wrap:anywhere}
+ .card-foot{gap:10px;flex-wrap:wrap;letter-spacing:.07em}
+ .section-head{margin:20px 0 10px}
+ .section-head h2{font-size:17px}
+ .inline-fields{grid-template-columns:minmax(0,1fr)}
+ .trust-grid,.menu-grid{grid-template-columns:minmax(0,1fr)}
+ .statement-row{grid-template-columns:minmax(0,1fr);gap:5px}
+ .list-item{align-items:flex-start;flex-wrap:wrap}
+ .tx{gap:9px}
+ .tx-main{flex:1 1 55%;min-width:0}
+ .amount{flex:0 1 auto;max-width:100%;white-space:normal;text-align:right}
+ .bottom{gap:8px;padding-top:7px;padding-bottom:calc(7px + env(safe-area-inset-bottom))}
+ .bottom button{font-size:12px;padding:7px 3px}
+ .bottom button span{font-size:19px}
+ .auth-gate{padding:16px 12px calc(24px + env(safe-area-inset-bottom));place-items:start center}
+ .auth-wrap{width:100%;max-width:480px}
+ .auth-card{padding:18px;border-radius:18px}
+ .auth-card h1{font-size:clamp(21px,6vw,25px)}
+}
+@media(max-width:360px){
+ .shell{padding-left:10px;padding-right:10px}
+ .panel{padding:13px}
+ .brand{font-size:11px;letter-spacing:.045em}
+ .top-actions #createAnotherAccount{max-width:118px;font-size:10px}
+ .quick button{padding:10px 8px;font-size:12px}
+ .section-head .link{font-size:11px}
+ .bottom{gap:4px}
+ .bottom button{font-size:11px}
+ .auth-card{padding:15px}
+}
+
 </style>
 </head>
 <body>
