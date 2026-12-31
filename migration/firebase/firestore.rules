@@ -10,16 +10,24 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly([
           'full_name',
           'email',
-          'created_at'
+          'created_at',
+          'migrated_from'
         ])
         && request.resource.data.keys().hasAll(['full_name', 'email'])
         && request.resource.data.full_name is string
+        && request.resource.data.full_name.size() > 0
         && request.resource.data.full_name.size() <= 120
         && request.resource.data.email is string
+        && ('email' in request.auth.token)
         && request.resource.data.email == request.auth.token.email
         && (
           !('created_at' in request.resource.data)
-          || request.resource.data.created_at is string
+          || (request.resource.data.created_at is string
+              && request.resource.data.created_at.size() <= 40)
+        )
+        && (
+          !('migrated_from' in request.resource.data)
+          || request.resource.data.migrated_from == 'supabase'
         );
     }
 
@@ -27,14 +35,15 @@ service cloud.firestore {
     match /customers/{customerId} {
       allow read: if signedInAs(customerId);
       allow create: if signedInAs(customerId) && validProfile();
+      // Migration metadata is accepted and preserved, but cannot be changed by clients.
       allow update: if signedInAs(customerId)
                     && validProfile()
                     && request.resource.data.diff(resource.data)
                          .affectedKeys().hasOnly(['full_name', 'email']);
       allow delete: if false;
 
-      // Accounts and transactions are nested under the owner's UID path.
-      // This permits owner-scoped collection reads while denying cross-customer access.
+      // Demo data is owner-scoped. Unverified users may read only their own demo
+      // records; the client independently blocks workspace access until verification.
       // Client writes are disabled; trusted Admin SDK migration is server-side.
       match /accounts/{accountId} {
         allow read: if signedInAs(customerId);
