@@ -33,15 +33,19 @@ test("browser registration, verification gate, Firebase records, activities, ref
   const email = `demo-${Date.now()}@example.test`, password = "DemoPass!8765";
   const desktop = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   const page = await desktop.newPage();
-  const pageErrors = [];
+  const pageErrors = [], consoleErrors = [], requestErrors = [];
   page.on("pageerror", error => pageErrors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
+  page.on("requestfailed", request => requestErrors.push(request.url()+": "+request.failure()?.errorText));
   await page.goto(origin + "/?firebaseEmulator=1");
   await page.locator("#registerTab").click();
   await page.locator("#customerName").fill("Emulator Demo Customer");
   await page.locator("#customerEmail").fill(email);
   await page.locator("#registerPass").fill(password);
   await page.locator('#registerForm button[type="submit"]').click();
-  await page.getByText(/Verify the email|verify the email/i).waitFor({ timeout: 20000 });
+  await page.waitForFunction(() => /Firebase demo account|Firebase registration setup did not finish/.test(document.querySelector("#authMessage")?.textContent||""), null, { timeout: 20000 });
+  const registrationMessage = await page.locator("#authMessage").innerText();
+  assert.match(registrationMessage, /ready|verify the email/i, "registration should create or resume the Firebase customer: "+registrationMessage+"; console="+consoleErrors.join(" | ")+"; requests="+requestErrors.join(" | "));
   const signInResponse = await fetch(`http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${apiKey}`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password, returnSecureToken: true })
@@ -123,5 +127,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   await mobilePage.locator("#signOut").click();
   assert.equal(await mobilePage.locator("body").evaluate(node => node.classList.contains("session-active")), false);
   assert.deepEqual(pageErrors, []);
+  assert.deepEqual(consoleErrors, []);
+  assert.deepEqual(requestErrors, []);
   await mobile.close(); await desktop.close();
 });
