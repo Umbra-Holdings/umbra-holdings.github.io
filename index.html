@@ -425,6 +425,32 @@ body{background:radial-gradient(ellipse at 50% -20%,rgba(77,99,139,.32),transpar
   </div>
  </div>
  <div class="panel" style="margin-top:14px"><b>Available demo balances</b><div id="internalTransferBalances" class="accounts" style="margin-top:12px"></div></div>
+ <div class="panel hidden" id="savingsAutomationPrompt" style="margin-top:14px;border-color:#b69a62">
+  <b>Make saving automatic?</b>
+  <p class="sub">You have moved money from Current Account to Savings Account. Would you like UMBRA to repeat this transfer every week or month, even when the app is closed?</p>
+  <button class="primary" id="openSavingsAutomation" type="button">Set up automatic savings →</button>
+  <button class="secondary" id="dismissSavingsAutomation" type="button" style="margin-top:8px">Not now</button>
+ </div>
+ <div class="panel hidden" id="savingsAutomationSetup" style="margin-top:14px">
+  <div class="demo" style="margin:0 0 12px">DEMO ONLY · AUTOMATIC SAVINGS ARE SIMULATED</div>
+  <b>Set up automatic savings</b>
+  <p class="sub">Schedule a recurring simulated transfer from your Current Account to your Savings Account. The server checks due dates every minute; your app does not need to be open.</p>
+  <form id="savingsAutomationForm" class="formgrid">
+   <div class="field"><label for="savingsAutomationAmount">Amount (GBP)</label><input id="savingsAutomationAmount" type="number" min="0.01" max="100000" step="0.01" required></div>
+   <div class="field"><label for="savingsAutomationFrequency">Repeat</label><select id="savingsAutomationFrequency"><option value="weekly">Every week</option><option value="monthly">Every month</option></select></div>
+   <div class="field"><label for="savingsAutomationDate">First transfer date</label><input id="savingsAutomationDate" type="date" required></div>
+   <div class="field"><label for="savingsAutomationReference">Reference (optional)</label><input id="savingsAutomationReference" maxlength="40" placeholder="e.g. Regular savings"></div>
+   <p class="sub" id="savingsAutomationDateHelp">Weekly transfers repeat on the weekday you choose above.</p>
+   <button class="primary" id="saveSavingsAutomation" type="submit">Review and activate schedule →</button>
+   <button class="secondary" id="cancelSavingsAutomation" type="button">Cancel</button>
+  </form>
+  <div id="savingsAutomationMessage" role="status"></div>
+ </div>
+ <div class="panel" style="margin-top:14px">
+  <div class="section-head"><h3>Automatic savings</h3><span class="pill">Server scheduled</span></div>
+  <p class="sub">Your schedules continue while you are signed out or the app is closed. Each transfer is recorded in demo transaction history.</p>
+  <div id="savingsAutomationList"><div class="empty">Loading your automatic savings schedules…</div></div>
+ </div>
 </section>
 <section id="accounts" class="view">
 <div class="section-head"><h2>Accounts</h2><span class="pill">3 demo pots</span></div><div class="accounts" id="allAccounts"></div>
@@ -770,7 +796,7 @@ function renderInternalTransferAccounts(){
  to.value=state.accounts.some(a=>a.id===oldTo)&&oldTo!==from.value?oldTo:(state.accounts.find(a=>a.id!==from.value)?.id||"");
  document.getElementById("internalTransferBalances").innerHTML=state.accounts.map((a,i)=>'<div class="account"><div><div class="account-top"><span>'+["PRIMARY","SAVINGS","SPENDING"][i]+'</span><span>'+safe(a.number)+'</span></div><strong>'+money(a.balance)+'</strong><small>'+safe(a.name)+'</small></div></div>').join("");
 }
-function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));const navSection=id==="home"?"home":"menu";document.querySelectorAll(".bottom button").forEach(b=>{const active=b.dataset.go===navSection;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(id==="transfer")populateSelects();if(id==="internalTransfer")renderInternalTransferAccounts();if(id==="profile")renderProfile();if(id==="statements")renderStatements();window.scrollTo({top:0,behavior:"smooth"})}
+function go(id){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id===id));const navSection=id==="home"?"home":"menu";document.querySelectorAll(".bottom button").forEach(b=>{const active=b.dataset.go===navSection;b.classList.toggle("active",active);if(active)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});if(id==="transfer")populateSelects();if(id==="internalTransfer"){renderInternalTransferAccounts();if(activeUserId)loadSavingsAutomation();}if(id==="profile")renderProfile();if(id==="statements")renderStatements();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
 let pendingTransfer=null;
 document.getElementById("sortCode").addEventListener("input",e=>{const digits=e.target.value.replace(/\\D/g,"").slice(0,6);e.target.value=digits.length>4?digits.slice(0,2)+"-"+digits.slice(2,4)+"-"+digits.slice(4):digits.length>2?digits.slice(0,2)+"-"+digits.slice(2):digits});
@@ -810,7 +836,7 @@ document.getElementById("confirmInternalTransfer").addEventListener("click",asyn
   document.getElementById("internalTransferForm").reset();
   await refreshSupabaseWorkspace();
   renderInternalTransferAccounts();
-  msg.className="success";msg.textContent="Transfer complete in the demo. "+money(p.amount)+" moved from "+from.name+" to "+to.name+". Both balances and transaction records have been updated. No real money moved.";
+  msg.className="success";msg.textContent="Transfer complete in the demo. "+money(p.amount)+" moved from "+from.name+" to "+to.name+". Both balances and transaction records have been updated. No real money moved.";if(p.fromId==="current"&&p.toId==="savings")showSavingsAutomationPrompt(p.amount);
  }catch(error){msg.className="danger";msg.textContent=error.message||"Could not record the internal demo transfer. No partial transfer was made."}
  finally{button.disabled=false}
 });
@@ -1033,12 +1059,86 @@ async function refreshSupabaseWorkspace(){
   const status=document.getElementById("workspaceStatus");status.textContent="Supabase refresh failed: "+(error.message||"Please check your connection.");status.style.display="block";return false;
  }finally{refreshInFlight=false}
 }
+
+function tomorrowIsoDate(){const d=new Date();d.setDate(d.getDate()+1);return isoDate(d)}
+function showSavingsAutomationPrompt(amount){
+ const prompt=document.getElementById("savingsAutomationPrompt");
+ if(!prompt)return;
+ document.getElementById("savingsAutomationAmount").value=(Number(amount)||0).toFixed(2);
+ document.getElementById("savingsAutomationDate").value=tomorrowIsoDate();
+ prompt.classList.remove("hidden");
+}
+function renderSavingsAutomation(items){
+ const root=document.getElementById("savingsAutomationList");if(!root)return;
+ if(!items.length){root.innerHTML='<div class="empty">No automatic savings schedules yet.</div>';return}
+ root.innerHTML=items.map(x=>'<div class="ledger-row" style="padding:12px 0"><b>'+money(x.amount)+' · '+safe(x.frequency==="weekly"?"Every week":"Every month")+'</b><br><small>Current Account → Savings Account · Next date: '+safe(x.next_run_at)+' · '+safe(x.last_status||"scheduled")+'</small><br><button class="secondary" type="button" data-savings-schedule="'+safe(x.id)+'" data-savings-active="'+(x.active?"true":"false")+'" style="margin-top:8px">'+(x.active?"Pause schedule":"Resume schedule")+'</button></div>').join("");
+}
+async function loadSavingsAutomation(){
+ if(!activeUserId||!supabaseClient)return;
+ const root=document.getElementById("savingsAutomationList");
+ try{
+  const {data,error}=await supabaseClient.from("demo_recurring_transfers").select("id,amount,frequency,next_run_at,active,last_status,created_at").eq("user_id",activeUserId).order("created_at",{ascending:false});
+  if(error)throw error;
+  const items=data||[];renderSavingsAutomation(items);
+  if(items.length){document.getElementById("savingsAutomationPrompt").classList.add("hidden");return}
+  const current=state.accounts.find(a=>a.id==="current"),savings=state.accounts.find(a=>a.id==="savings");
+  if(current?.dbId&&savings?.dbId){
+   const prior=await supabaseClient.from("demo_internal_transfers").select("amount,created_at").eq("user_id",activeUserId).eq("from_account_id",current.dbId).eq("to_account_id",savings.dbId).order("created_at",{ascending:false}).limit(1);
+   if(!prior.error&&prior.data?.length)showSavingsAutomationPrompt(prior.data[0].amount);
+  }
+ }catch(error){if(root)root.innerHTML='<div class="danger">Could not load automatic savings: '+safe(error.message||"Please refresh.")+'</div>'}
+}
+document.getElementById("openSavingsAutomation").addEventListener("click",()=>{
+ document.getElementById("savingsAutomationSetup").classList.remove("hidden");
+ document.getElementById("savingsAutomationDate").min=isoDate(new Date());
+ document.getElementById("savingsAutomationDate").value=tomorrowIsoDate();
+ document.getElementById("savingsAutomationSetup").scrollIntoView({behavior:"smooth",block:"nearest"});
+});
+document.getElementById("dismissSavingsAutomation").addEventListener("click",()=>document.getElementById("savingsAutomationPrompt").classList.add("hidden"));
+document.getElementById("cancelSavingsAutomation").addEventListener("click",()=>document.getElementById("savingsAutomationSetup").classList.add("hidden"));
+document.getElementById("savingsAutomationFrequency").addEventListener("change",e=>{
+ document.getElementById("savingsAutomationDateHelp").textContent=e.target.value==="weekly"?"Your transfers repeat every 7 days, on the weekday of your first transfer date.":"Your transfers repeat monthly on the day of the month you choose. For shorter months, the final calendar day is used.";
+});
+document.getElementById("savingsAutomationForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const amount=Math.round(Number(document.getElementById("savingsAutomationAmount").value)*100)/100;
+ const frequency=document.getElementById("savingsAutomationFrequency").value;
+ const firstDate=document.getElementById("savingsAutomationDate").value;
+ const reference=document.getElementById("savingsAutomationReference").value.trim();
+ const current=state.accounts.find(a=>a.id==="current"),savings=state.accounts.find(a=>a.id==="savings");
+ const button=document.getElementById("saveSavingsAutomation"),msg=document.getElementById("savingsAutomationMessage");
+ if(!current?.dbId||!savings?.dbId){msg.className="danger";msg.textContent="Your Current and Savings demo accounts are not ready. Refresh and sign in.";return}
+ if(!Number.isFinite(amount)||amount<0.01||amount>100000){msg.className="danger";msg.textContent="Enter an amount between £0.01 and £100,000.";return}
+ if(!firstDate||firstDate<isoDate(new Date())){msg.className="danger";msg.textContent="Choose today or a future first transfer date.";return}
+ button.disabled=true;msg.className="";msg.textContent="Saving your automatic savings schedule securely…";
+ try{
+  const {data,error}=await supabaseClient.rpc("create_demo_recurring_transfer",{p_schedule_id:newOperationId(),p_from_account_id:current.dbId,p_to_account_id:savings.dbId,p_amount:amount,p_frequency:frequency,p_first_run_date:firstDate,p_reference:reference});
+  if(error)throw error;
+  document.getElementById("savingsAutomationSetup").classList.add("hidden");
+  document.getElementById("savingsAutomationPrompt").classList.add("hidden");
+  document.getElementById("savingsAutomationForm").reset();
+  msg.className="success";msg.textContent="Automatic savings is active. Your first simulated transfer is scheduled for "+firstDate+". The server will run it even when this app is closed.";
+  await loadSavingsAutomation();
+ }catch(error){msg.className="danger";msg.textContent=error.message||"Could not create the automatic savings schedule."}
+ finally{button.disabled=false}
+});
+document.getElementById("savingsAutomationList").addEventListener("click",async e=>{
+ const button=e.target.closest("[data-savings-schedule]");if(!button)return;
+ const id=button.dataset.savingsSchedule,active=button.dataset.savingsActive!=="true";
+ button.disabled=true;
+ try{
+  const {error}=await supabaseClient.rpc("set_demo_recurring_transfer_active",{p_schedule_id:id,p_active:active});
+  if(error)throw error;
+  await loadSavingsAutomation();
+ }catch(error){button.disabled=false;button.textContent=error.message||"Could not update schedule"}
+});
 async function activateSupabaseUser(user){
  if(activeUserId===user.id&&document.body.classList.contains("session-active"))return;
  activeUserId=user.id;showAuthMessage("Loading your Supabase demo workspace…");
  const ok=await refreshSupabaseWorkspace();
  if(!ok){showAuthMessage("Could not load your Supabase workspace. "+(document.getElementById("workspaceStatus").textContent||"Check the connection and try again."));return}
  document.body.classList.add("session-active");
+ await loadSavingsAutomation();
  const name=profileDetails.name||user.email||"Demo customer",type=profileDetails.type||"personal";
  document.getElementById("signOut").textContent=(name.trim().charAt(0)||"D").toUpperCase();document.getElementById("customerModeLabel").textContent=type==="business"?"BUSINESS DEMO":"PERSONAL DEMO";
  const cardName=document.querySelector(".card-foot span");if(cardName)cardName.textContent=safe((profileDetails.businessName||name).toUpperCase().slice(0,22));
