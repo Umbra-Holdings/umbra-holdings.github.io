@@ -100,3 +100,28 @@ The migration runner must use Application Default Credentials from the owner's a
 - Firebase SDKs and the staged web config are loaded by `index.html` on this migration branch. The service-worker cache was bumped to `umbra-financial-banking-v25` so the new frontend can be fetched.
 - This branch is not the live website. Supabase remains unchanged and available for rollback; no production deployment has been made.
 - Browser-level end-to-end testing, emulator compatibility tests, customer-data migration, and explicit cutover approval remain outstanding.
+
+## Live Supabase inventory check (31 December 2026)
+
+A read-only inventory was run against the connected Supabase project. Counts only were inspected; no customer rows, emails, password hashes, sessions, or other personal data were exported or changed.
+
+| Source | Current rows |
+|---|---:|
+| `public.profiles` | 1 |
+| `public.demo_accounts` | 3 |
+| `public.demo_transactions` | 0 |
+| Active non-anonymous `auth.users` | 1 |
+| Bcrypt password hashes | 1 |
+
+The single Auth user is currently **not email-confirmed**. Its password hash is bcrypt-formatted, so the existing Auth import script can preserve it using Firebase Admin SDK's BCRYPT import option, provided the private export includes `encrypted_password`. The import must preserve the unverified status; the customer must complete Firebase email verification before entering the workspace.
+
+Referential-integrity checks returned zero profiles without Auth users, zero Auth users without profiles, zero accounts without profile owners, and zero transactions without accounts. No duplicate normalized Auth emails or missing password hashes were found. Re-run all counts and checks immediately before export because source data can change.
+
+## Compatibility remediation on the migration branch
+
+- Firestore profile validation now accepts the immutable `migrated_from: "supabase"` marker while preventing client updates to that marker.
+- Profile validation now rejects empty names, caps `created_at` length, and guards for a missing Auth email claim.
+- Firestore reads remain restricted to the signed-in owner's UID path. Unverified users can technically read only their own demo records; the frontend blocks workspace entry until email verification. This is a demo-data policy, not a production banking-data policy.
+- The Firestore importer now maps account IDs to their owner IDs and rejects any transaction whose exported owner does not match its account owner.
+
+These changes have been committed on `migration/firebase-full-2026-12-30` but have **not** been deployed to Firebase. Emulator compatibility tests and browser tests are still required before import or cutover.
