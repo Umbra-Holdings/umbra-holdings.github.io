@@ -158,7 +158,7 @@ test("browser registration, verification gate, Firebase records, activities, ref
   }), 245884);
   await mobilePage.locator("#signOut").click();
   assert.equal(await mobilePage.locator("body").evaluate(node => node.classList.contains("session-active")), false);
-  await page.locator("#signOut").click({ force: true });
+  await page.locator("#signOut").click();
   await page.locator("#forgotPassword").click();
   await page.locator("#resetEmail").fill(email);
   await page.locator('#resetPasswordForm button[type="submit"]').click();
