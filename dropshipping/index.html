@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050608">
+<meta name="description" content="UMBRA DROPSHIPPING — Shop in Luxury. A private-feeling, cinematic shopping preview by UMBRA HOLDINGS.">
+<title>Shop in Luxury | UMBRA DROPSHIPPING</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--silver:#e7e7e8;--muted:#c3c2c4;--black:#050608;--line:#d4d4d477;font-family:Manrope,Arial,sans-serif;background:var(--black);color:#f6f5f4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 37%,#25282d 0,#111316 36%,#050608 78%);color:#f5f4f2}button,input{font:inherit}button,a{-webkit-tap-highlight-color:transparent}
+.topbar{height:78px;position:relative;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,7vw,112px);border-bottom:1px solid #d5d5d533;background:linear-gradient(180deg,#050608f5,#050608c9);backdrop-filter:blur(16px)}
+.brand{display:flex;align-items:center;gap:18px;color:#f3f1ef;text-decoration:none;white-space:nowrap}.brand-name{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(29px,4vw,46px);letter-spacing:.12em}.brand-divider{height:34px;width:1px;background:#b9b9ba88}.brand-division{font-size:10px;letter-spacing:.3em;color:#ddd}
+.nav{display:flex;gap:clamp(15px,3vw,42px)}.nav a{font-size:10px;letter-spacing:.18em;color:#d2d0d0;text-decoration:none;padding:10px 0;border-bottom:1px solid transparent}.nav a:hover{border-color:white;color:white}.menu{display:none;background:transparent;color:white;border:1px solid #999;padding:8px 11px}
+.scene{position:fixed;inset:78px 0 0;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 43%,#39424d44 0,transparent 36%),linear-gradient(90deg,#0009,transparent 22%,transparent 78%,#0009)}
+.portal{position:absolute;top:1%;left:50%;transform:translateX(-50%);width:min(72vw,930px);height:76%;border:2px solid #c8c8c8a8;clip-path:polygon(18% 0,82% 0,100% 20%,100% 100%,0 100%,0 20%);box-shadow:0 0 14px #fff7,inset 0 0 30px #fff2;filter:drop-shadow(0 0 16px #d5d5d555)}
+.portal:before{content:"";position:absolute;inset:15px;border:1px solid #d5d5d566;clip-path:polygon(18% 0,82% 0,100% 20%,100% 100%,0 100%,0 20%)}
+.portal-inner{position:absolute;inset:5% 6% 0;border:1px solid #fff9;clip-path:polygon(17% 0,83% 0,100% 20%,100% 100%,0 100%,0 20%);background:radial-gradient(ellipse at 50% 56%,#101c2a77,transparent 50%),linear-gradient(180deg,#090b0e66,#11151a33)}
+.horizon{position:absolute;left:7%;right:7%;top:52%;height:1px;background:linear-gradient(90deg,transparent,#e5e8ec,#fff,#d7e2f3,transparent);box-shadow:0 0 25px 8px #d8e5f8aa}
+.floor{position:absolute;left:-5%;right:-5%;bottom:0;height:32%;background:linear-gradient(180deg,#11151a00,#11151a99 14%,#08090b 100%),repeating-linear-gradient(0deg,transparent 0 39px,#d4d4d422 40px,#d4d4d400 42px),linear-gradient(90deg,#000,#252a31 48%,#050608);transform:perspective(260px) rotateX(18deg);transform-origin:bottom;box-shadow:inset 0 1px #fff8}
+.floor:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 49.7%,#e7e7e766 50%,transparent 50.3%),linear-gradient(0deg,#fff2,transparent 55%);opacity:.6}
+.city{position:absolute;bottom:20%;display:flex;align-items:flex-end;gap:9px;opacity:.62}.city.left{left:2%}.city.right{right:2%}.city i{display:block;width:clamp(18px,3vw,45px);height:clamp(100px,22vh,250px);background:linear-gradient(90deg,#050607,#252a31 48%,#08090b);border:1px solid #9fa7b033;box-shadow:inset 0 0 18px #fff1}.city i:nth-child(2n){height:clamp(75px,16vh,190px)}.city i:after{content:"";display:block;height:100%;background:repeating-linear-gradient(0deg,transparent 0 13px,#dce1e922 14px 15px)}
+main{position:relative;z-index:2;min-height:calc(100svh - 134px);padding:clamp(25px,5vh,58px) 18px 65px;display:flex;align-items:center;flex-direction:column;text-align:center}
+.crest{display:flex;flex-direction:column;align-items:center;margin:0 0 24px;text-shadow:0 2px 20px #fff8}.crest-symbol{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(62px,8vw,94px);line-height:.8;color:#f2f2f2;text-shadow:0 0 22px #d9e4f8aa}.crest-name{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(22px,3vw,34px);letter-spacing:.34em;margin:.2em 0 0 .34em}.crest-star{color:#e5e8ed;font-size:22px;margin-top:9px}
+.view{width:100%;display:flex;align-items:center;flex-direction:column}.view[hidden]{display:none!important}.eyebrow{font-size:9px;letter-spacing:.34em;color:#d5d6d8;margin:0 0 14px}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:400;font-size:clamp(43px,7.4vw,92px);letter-spacing:.045em;line-height:.95;margin:0 0 16px;color:#f4f2f0;text-shadow:0 3px 24px #000,0 0 20px #fff3}
+.tagline{font-size:clamp(8px,1.2vw,13px);letter-spacing:.27em;color:#e1e0e0;margin:0 0 40px}.tagline span{padding:0 7px;color:#fff}
+.enter{width:min(390px,84vw);height:72px;display:flex;align-items:center;justify-content:center;gap:25px;border:1px solid #f2f2f2;background:linear-gradient(180deg,#08090bdc,#08090b99);clip-path:polygon(9% 0,91% 0,100% 50%,91% 100%,9% 100%,0 50%);color:#f5f4f2;font-family:'Cormorant Garamond',Georgia,serif;font-size:24px;letter-spacing:.36em;padding-left:.36em;cursor:pointer;text-shadow:0 0 12px #fff8;box-shadow:0 0 22px #fff4;transition:background .25s,transform .25s}
+.enter:hover{background:#e6e6e6;color:#070809;transform:translateY(-2px)}
+.access-card{width:min(440px,calc(100% - 12px));margin-top:28px;padding:18px 22px 16px;border:1px solid #d4d4d4a8;background:linear-gradient(145deg,#07090def,#08090bd9);box-shadow:0 0 30px #000b,inset 0 0 18px #fff1;clip-path:polygon(6% 0,94% 0,100% 12%,100% 88%,94% 100%,6% 100%,0 88%,0 12%);backdrop-filter:blur(15px)}
+.access-heading{font-family:'Cormorant Garamond',Georgia,serif;font-size:19px;letter-spacing:.35em;margin:0 0 13px}
+.email-field{height:46px;border:1px solid #aeb0b3;display:flex;align-items:center;gap:12px;padding:0 14px;background:#030405a8}.email-field span{font-size:18px;color:#eee}.email-field input{min-width:0;width:100%;height:100%;border:0;outline:0;background:transparent;color:#fff;font:300 12px Manrope,Arial,sans-serif}.email-field input::placeholder{color:#aaa}
+.continue{height:44px;width:100%;margin-top:10px;border:1px solid #f0f0f0;background:linear-gradient(100deg,#bfc0c1,#f4f4f4 48%,#aeb0b2);color:#08090a;font-size:11px;letter-spacing:.3em;font-weight:600;cursor:pointer}.continue:hover{filter:brightness(1.12)}
+.access-note{font-size:9px;line-height:1.5;color:#aaa;margin:10px 0 0}
+.signature{display:flex;align-items:center;gap:17px;color:#e2e1e0;font-family:'Cormorant Garamond',Georgia,serif;font-size:14px;letter-spacing:.23em;text-align:center;margin-top:35px}.signature>span{display:block;width:clamp(25px,6vw,75px);height:1px;background:#d8d8d8a8}.signature p{margin:0;line-height:1.7}.signature small{font:400 9px Manrope,Arial,sans-serif;letter-spacing:.3em}
+.back{align-self:flex-start;background:none;border:0;color:#ddd;letter-spacing:.2em;padding:10px;cursor:pointer}
+.copy{max-width:480px;color:#d1d0d0;font-size:13px;line-height:1.8;margin:0 0 18px}
+.preview{width:min(1020px,100%);margin:15px auto 0;text-align:left}.preview-head{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;border-bottom:1px solid #ffffff33;padding:0 0 18px;margin-bottom:20px}.preview-head h2{font:400 clamp(28px,4vw,42px) 'Cormorant Garamond',Georgia,serif;margin:0}.preview-head p{font-size:10px;letter-spacing:.18em;color:#aaa;margin:0}
+.demo-note{border:1px solid #8c7b5c77;background:#17130d;color:#e7d8b9;padding:12px 14px;font-size:11px;line-height:1.6;margin:0 0 20px}
+.products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.product{border:1px solid #ffffff2b;background:linear-gradient(145deg,#171a20,#08090c);min-width:0}.product-art{height:190px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#67717d44,transparent 53%),linear-gradient(145deg,#242a31,#08090c)}.product-art:after{content:"";position:absolute;inset:10px;border:1px solid #ffffff20}.product-art b{font:400 66px 'Cormorant Garamond',Georgia,serif;color:#e3e3e3;text-shadow:0 0 20px #fff5}.product:nth-child(2) .product-art{background:radial-gradient(circle at 50% 42%,#766c5d55,transparent 53%),linear-gradient(145deg,#302d28,#08090c)}.product:nth-child(3) .product-art{background:radial-gradient(circle at 50% 42%,#435f6855,transparent 53%),linear-gradient(145deg,#1b2b30,#08090c)}
+.product-body{padding:15px}.product-body small{color:#aaa;font-size:9px;letter-spacing:.18em}.product-body h3{font:500 22px 'Cormorant Garamond',Georgia,serif;margin:7px 0}.product-body p{color:#aaa;font-size:11px;line-height:1.6;margin:0}
+.preview-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:23px}.preview-actions a,.preview-actions button{min-height:45px;padding:13px 19px;border:1px solid #d4d4d4;color:#f4f4f4;background:#090a0c;text-decoration:none;font-size:10px;letter-spacing:.17em;cursor:pointer}.preview-actions .primary-link{background:linear-gradient(100deg,#bfc0c1,#f4f4f4 48%,#aeb0b2);color:#08090a}
+footer{position:relative;z-index:2;min-height:54px;padding:15px 22px;display:flex;justify-content:space-between;gap:15px;border-top:1px solid #ffffff22;color:#999;font-size:8px;letter-spacing:.22em;background:#050608}
+.notice{font-size:10px;color:#aaa;line-height:1.6;margin:17px auto 0;max-width:700px}
+@media(max-width:760px){.topbar{height:68px;padding:0 16px}.brand{gap:11px}.brand-name{font-size:29px}.brand-divider{height:27px}.brand-division{font-size:8px;letter-spacing:.19em}.nav{display:none;position:absolute;top:68px;left:0;right:0;padding:14px 20px;background:#07090df5;border-bottom:1px solid #aaa5;flex-direction:column;gap:6px}.nav.open{display:flex}.nav a{width:100%;text-align:center;padding:12px}.menu{display:block}.scene{top:68px}.portal{width:95vw;height:65%;top:3%}main{min-height:calc(100svh - 122px);padding-top:27px;padding-bottom:45px}.crest{margin-bottom:20px}.crest-symbol{font-size:64px}.crest-name{font-size:23px}.view h1{font-size:clamp(41px,10.5vw,69px)}.tagline{max-width:350px;line-height:2;letter-spacing:.15em;margin-bottom:26px}.enter{height:61px;font-size:20px}.access-card{margin-top:23px;padding:14px 17px 12px}.signature{gap:9px;font-size:11px;letter-spacing:.13em;margin-top:26px}.signature>span{width:22px}.signature small{font-size:8px;letter-spacing:.18em}.products{grid-template-columns:1fr;max-width:470px;margin:auto}.product-art{height:165px}.preview-head{align-items:flex-start;flex-direction:column}footer{font-size:7px;letter-spacing:.1em;flex-wrap:wrap;justify-content:center;text-align:center}}
+@media(max-width:380px){.brand-name{font-size:25px}.brand-division{font-size:7px}.signature{font-size:10px}.signature>span{width:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><div class="city left"><i></i><i></i><i></i><i></i><i></i></div><div class="city right"><i></i><i></i><i></i><i></i><i></i></div><div class="portal"><div class="portal-inner"><div class="horizon"></div></div></div><div class="floor"></div></div>
+<header class="topbar">
+<a class="brand" href="./" aria-label="UMBRA Dropshipping home"><span class="brand-name">UMBRA</span><span class="brand-divider"></span><span class="brand-division">DROPSHIPPING</span></a>
+<nav class="nav" id="nav"><a href="#discover" data-view="welcome">DISCOVER</a><a href="#collections" data-view="preview">COLLECTIONS</a><a href="#about">ABOUT</a></nav>
+<button class="menu" id="menu" type="button" aria-label="Open navigation" aria-expanded="false">☰</button>
+</header>
+<main id="discover">
+<div class="crest"><span class="crest-symbol">U</span><span class="crest-name">UMBRA</span><span class="crest-star">◇</span></div>
+<section class="view" id="welcome">
+<p class="eyebrow">THE ART OF DISCOVERY</p><h1>SHOP IN LUXURY</h1>
+<p class="tagline">LIVE ELEGANTLY <span>•</span> SHOP GLOBALLY <span>•</span> EXPERIENCE MORE</p>
+<button class="enter" id="enter" type="button">ENTER <span aria-hidden="true">→</span></button>
+<div class="signature"><span></span><p>A PREMIUM SHOPPING EXPERIENCE<br><small>BY UMBRA HOLDINGS</small></p><span></span></div>
+</section>
+<section class="view" id="access" hidden>
+<button class="back" id="back" type="button">← BACK</button><p class="eyebrow">YOUR ACCESS BEGINS HERE</p><h1>WELCOME TO UMBRA</h1>
+<p class="copy">Enter your email address to continue to the UMBRA shopping preview.</p>
+<div class="access-card"><div class="access-heading">YOUR ACCESS</div>
+<form id="emailForm"><label class="email-field" for="email"><span aria-hidden="true">✉</span><input id="email" name="email" type="email" autocomplete="email" placeholder="Enter your email address" maxlength="254" required></label><button class="continue" type="submit">CONTINUE TO PREVIEW</button></form>
+<p class="access-note">Preview mode only. Your email is checked in this browser and is not sent, saved or used for marketing.</p></div>
+</section>
+<section class="view" id="preview" hidden>
+<button class="back" id="backPreview" type="button">← BACK TO ENTRY</button><p class="eyebrow">WELCOME TO THE EXPERIENCE</p><h1 style="font-size:clamp(38px,6vw,70px)">DISCOVER YOUR WORLD</h1>
+<p class="copy">A first look at the UMBRA shopping experience.</p>
+<div class="preview" id="collections"><div class="demo-note"><b>CONCEPT PREVIEW — NOT A LIVE STORE.</b> These are illustrative collection cards. No products are currently offered for sale, no prices or stock are represented, and checkout is not enabled.</div>
+<div class="preview-head"><div><p>THE UMBRA EDIT</p><h2>Curated to captivate.</h2></div><p>DISCOVER · EXPLORE · EXPERIENCE</p></div>
+<div class="products">
+<article class="product"><div class="product-art"><b>01</b></div><div class="product-body"><small>THE SIGNATURE EDIT</small><h3>Modern Icons</h3><p>Considered essentials and timeless statement pieces.</p></div></article>
+<article class="product"><div class="product-art"><b>02</b></div><div class="product-body"><small>THE LIVING EDIT</small><h3>Elevated Living</h3><p>Objects and details designed to enrich everyday spaces.</p></div></article>
+<article class="product"><div class="product-art"><b>03</b></div><div class="product-body"><small>THE DISCOVERY EDIT</small><h3>New Discoveries</h3><p>Distinctive finds from a world of possibility.</p></div></article>
+</div>
+<div class="preview-actions"><button class="primary-link" id="returnEntry" type="button">RETURN TO WELCOME</button><a href="https://umbra-holdings.github.io/">UMBRA HOLDINGS HOME ↗</a></div>
+</div>
+<p class="notice">This demonstration does not collect customer details, accept payments, create orders or contact suppliers. It is a visual and interaction preview only.</p>
+</section>
+<section class="view" id="about" hidden><button class="back" id="backAbout" type="button">← BACK</button><p class="eyebrow">THE UMBRA EXPERIENCE</p><h1 style="font-size:clamp(38px,6vw,68px)">DISCOVER DIFFERENT.</h1><p class="copy">UMBRA DROPSHIPPING is being developed as a distinct shopping destination within UMBRA HOLDINGS.</p><p class="notice">This is a concept preview. No live products, stock, fulfilment, checkout or payment service is currently represented.</p></section>
+</main>
+<footer><span>© UMBRA HOLDINGS</span><span>DISCOVER · EXPLORE · EXPERIENCE</span><span>CONCEPT PREVIEW</span></footer>
+<script>
+(()=>{const ids=["welcome","access","preview","about"];const show=id=>{ids.forEach(x=>{const el=document.getElementById(x);el.hidden=x!==id});document.querySelector("main").scrollIntoView({behavior:"smooth",block:"start"});document.getElementById("nav").classList.remove("open");document.getElementById("menu").setAttribute("aria-expanded","false")};
+document.getElementById("enter").addEventListener("click",()=>{show("access");document.getElementById("email").focus()});
+document.getElementById("back").addEventListener("click",()=>show("welcome"));document.getElementById("backPreview").addEventListener("click",()=>show("welcome"));document.getElementById("backAbout").addEventListener("click",()=>show("welcome"));document.getElementById("returnEntry").addEventListener("click",()=>show("welcome"));
+document.getElementById("emailForm").addEventListener("submit",e=>{e.preventDefault();const input=document.getElementById("email");if(!input.checkValidity()){input.reportValidity();return}show("preview")});
+document.getElementById("menu").addEventListener("click",()=>{const nav=document.getElementById("nav");nav.classList.toggle("open");document.getElementById("menu").setAttribute("aria-expanded",String(nav.classList.contains("open")))});
+document.querySelectorAll("[data-view]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();show(a.dataset.view)}));
+document.querySelector('a[href="#about"]').addEventListener("click",e=>{e.preventDefault();show("about")});
+show("welcome");
+})();
+</script>
+</body></html>
